@@ -107,13 +107,16 @@ body.is-flow {
   // Darker on the left behind the words, and fading into the next section at the bottom
   &__shade {
     @include cover;
-    // Lighter than before so the photos show; still dark enough behind the words on the left
-    background: linear-gradient(90deg, rgba($ink, 0.72) 0%, rgba($ink, 0.35) 45%, rgba($ink, 0) 100%),
-                linear-gradient(0deg, $ink 0%, rgba($ink, 0) 22%),
-                linear-gradient(180deg, rgba($ink, 0.5) 0%, rgba($ink, 0) 20%);
+    // Strong vignette: the edges and corners fall off to near-black, only the middle of the reel stays bright.
+    // Plus darker on the left behind the words, and at the top and bottom.
+    background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba($ink, 0) 0%, rgba($ink, 0.35) 45%, rgba($ink, 0.8) 80%, rgba($ink, 0.96) 100%),
+                linear-gradient(90deg, rgba($ink, 0.72) 0%, rgba($ink, 0.35) 45%, rgba($ink, 0) 100%),
+                linear-gradient(0deg, $ink 0%, rgba($ink, 0) 30%),
+                linear-gradient(180deg, rgba($ink, 0.7) 0%, rgba($ink, 0) 25%);
 
     @include below($bp-header) {
-      background: linear-gradient(0deg, $ink 0%, rgba($ink, 0.55) 40%, rgba($ink, 0.7) 100%);
+      background: radial-gradient(ellipse 90% 60% at 50% 45%, rgba($ink, 0) 0%, rgba($ink, 0.5) 55%, rgba($ink, 0.95) 100%),
+                  linear-gradient(0deg, $ink 0%, rgba($ink, 0.55) 40%, rgba($ink, 0.7) 100%);
     }
   }
 
