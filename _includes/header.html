@@ -13,11 +13,12 @@
     </nav>
 
     <div class="site-header__actions">
-      <a class="header-contact" href="{{ '/contact/' | relative_url }}">Contact</a>
-      <!-- Logged out -->
-      <div class="header-auth" data-when="guest">
-        <a class="header-auth__login" href="{{ '/login/' | relative_url }}" data-site-text="account.log_in"></a>
-        <a class="pill-button pill-button--small" href="{{ '/signup/' | relative_url }}" data-site-text="account.sign_up"></a>
+      <a class="pill-button header-contact" href="{{ '/contact/' | relative_url }}">Contact Us</a>
+      <!-- Logged out: one see-through pill split in two, Log in | Sign up (same look and height as the account chip) -->
+      <div class="auth-chip" data-when="guest">
+        <a class="auth-chip__link" href="{{ '/login/' | relative_url }}" data-site-text="account.log_in"></a>
+        <span class="auth-chip__divider" aria-hidden="true"></span>
+        <a class="auth-chip__link" href="{{ '/signup/' | relative_url }}" data-site-text="account.sign_up_short"></a>
       </div>
       <!-- Logged in: the chip opens the user's hub. Hovering (or tabbing into) it grows the same box downward
            to show My Hub, Preferences and Log out. -->

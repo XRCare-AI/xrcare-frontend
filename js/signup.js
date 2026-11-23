@@ -36,7 +36,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         status.say("");
         const firstInvalid = [form.name, form.uid, form.email, form.password, form.confirm].find(input => !input.checkValidity());
         if (firstInvalid) {
-            const label = form.querySelector(`label[for="${firstInvalid.id}"]`)?.textContent || "This field";
+            const labelEl = form.querySelector(`label[for="${firstInvalid.id}"]`);
+            const label = (labelEl?.querySelector(".auth-field__name") || labelEl)?.textContent || "This field";
             const hint = firstInvalid === form.uid ? labels.username_hint
                 : firstInvalid === form.password ? labels.password_hint
                 : firstInvalid.validity.valueMissing ? "is required" : "is not valid";

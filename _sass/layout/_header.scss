@@ -118,36 +118,64 @@
     flex: none;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 16px;
     margin-left: auto;
   }
+
+  // Desktop: equal columns either side so the menu sits in the true center of the bar
+  @include above($bp-header) {
+    &__inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+    &__logo { justify-self: start; }
+    &__actions { justify-self: end; }
+  }
 }
 
-.header-auth {
+// Logged out: one see-through pill split in two, Log in | Sign up. Same box, border and height as the account chip.
+.auth-chip {
   display: flex;
   align-items: center;
-  gap: 18px;
+  box-sizing: border-box;
+  height: 42px;
+  border: 1px solid $line;
+  border-radius: 21px;
+  background: rgba($white, 0.04);
+  overflow: hidden;
 
   &[hidden] { display: none; }
+  @include below($bp-header) { display: none; }
 
-  &__login {
+  &__link {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 18px;
     color: $white;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
 
-    &:hover { color: $accent; }
+    &:hover,
+    &:focus-visible { color: $accent; background: rgba($white, 0.06); outline: none; }
   }
 
-  @include below($bp-header) { display: none; }
+  &__divider {
+    width: 1px;
+    height: 18px;
+    background: $line;
+  }
 }
 
 // Logged in: one rounded box. Closed it is just the chip (avatar + name); on hover / keyboard focus the same box
-// grows downward to show My Hub and Log out. It floats over the page, so the header does not change height.
+// grows downward to show My Hub, Preferences and Log out. It floats over the page, so the header does not change height.
 .account-menu {
   position: relative;
   height: 42px;               // fixed: the box grows down past it without moving the header
 
   @include below($bp-header) { display: none; }
+
+  &[hidden] { display: none; }
 
   &__box {
     position: relative;
@@ -302,18 +330,16 @@
   }
 }
 
-.header-contact {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba($accent, 0.5);
-  border-radius: 999px;
-  color: $accent;
+// Contact Us, top right, just left of Log in | Sign up / the account chip: the Get Started gradient, same 42px height.
+// (.site-header in front so it outranks .pill-button's padding and shadow.)
+.site-header .header-contact {
+  box-sizing: border-box;
+  height: 42px;               // matches .account-menu
+  padding: 0 18px;
   font-size: 14px;
-  font-weight: 600;
-  @include below($bp-header) { display: inline-flex; }
+  box-shadow: none;
+
+  @include below($bp-header) { padding: 0 14px; }
 }
 .menu-toggle { min-height: 44px; min-width: 44px; }
 .site-header__links a { min-height: 44px; display: flex; align-items: center; }

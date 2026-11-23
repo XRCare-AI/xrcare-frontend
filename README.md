@@ -7,7 +7,7 @@ Frontend for the XRCare AI site, a Jekyll site styled with Sass only. It matches
 To change what the site says, edit `_data/`:
 - `_data/site.yml`: site-wide wording and links (header, footer, log in / sign up, survey screens, My Hub, 404)
 - `_data/nav.yml`: the menu
-- `_data/pages/<page>.yml`: a page's sections, in order (`home`, `about-us`, `explore`, `contact`)
+- `_data/pages/<page>.yml`: a page's sections, in order (`home`, `product`, `about-us`, `contact`, `explore`)
 
 ## Run locally
 
@@ -38,12 +38,12 @@ its default target (`serve`); the frontend and API each have their own Makefile.
 ## Pages
 | Address | Page | Content from |
 | --- | --- | --- |
-| `/` | Home: name and slogan over the photo reel, buttons to the main pages, the co-pilot graphic, features | `_data/pages/home.yml` |
+| `/` | Home: just the hero (name and slogan over the photo reel, buttons to the main pages), one screen, no footer | `_data/pages/home.yml` |
+| `/product/` | Product: the Nurse Co-Pilot, the co-pilot graphic, the XRCare Features loop, pillars, care settings, get started | `_data/pages/product.yml` |
 | `/about-us/` | About Us: intro, Vision/Mission, founder's quote, team cards with bios | `_data/pages/about-us.yml` |
+| `/contact/` | Contact (the Contact Us button, top right): "Ready to Transform Your Care Team?", contact details and the contact form (the only page with them) | `_data/pages/contact.yml`; form: `/api/contact` |
 | `/explore/` | Explore hub: Clinical Teams, Care Team Training, Pharmacy and the Articles (search + category filter), with a sticky row of links | `_data/pages/explore.yml`; articles: `GET /api/articles` |
-| `/pathway/` | Guided tour of the product, care settings, dedicated features and resources | `_data/pages/pathway.yml` |
 | `/articles/post/?slug=<slug>` | One article | `GET /api/articles/<slug>` |
-| `/contact/` | Contact: "Ready to Transform Your Care Team?", contact details and the contact form (the only page with them) | `_data/pages/contact.yml`; form: `/api/contact` |
 | `/login/` | Log in; the first log in goes on to `/welcome/`, later ones to `/account/` | `POST /api/authenticate` |
 | `/signup/` | Create an account | `POST /api/user` |
 | `/welcome/` | First-login survey | questions: `GET /api/survey`; answers: `PUT /api/user/survey` |
@@ -64,7 +64,7 @@ its default target (`serve`); the frontend and API each have their own Makefile.
 - `js/site.js`: reads the built-in content (`getSite()`, `getPage()`), plus helpers (element builder, safe HTML for bios and articles, dates, base path).
 - `js/main.js`: fills the header, menu, footer and any `data-site-*` element from `_data/site.yml` (an element keeps its own text if a key is missing), and runs the slide-out menu.
 - `js/account.js`: who is logged in (`GET /api/id`), log out, where to go after logging in, and turning "Get Started" links into "My Hub" for logged-in users.
-- `js/page.js`: draws a page's sections by `layout` (`spotlight`, `copilot`, `capabilities`, `pillars`, `audiences`, `pathway`, `cta`, `pagehead`, `subnav`, `audience`, `articles`, `about`, `team`) and fades them in.
+- `js/page.js`: draws a page's sections by `layout` (`spotlight`, `copilot`, `capabilities`, `pillars`, `audiences`, `cta`, `pagehead`, `subnav`, `audience`, `articles`, `about`, `team`) and fades them in.
 - `js/article.js`: one article with Previous/Next Post and Share.
 - `js/hub.js`: My Hub.
 - `js/theme.js`: applies the logged-in user's preferences on every page (a plain script in `<head>`, so the look is in place before the page paints). A theme is painted by copying `main.css` with the user's colors and font in place of the site's navy, white and cyan, and switching the original off; the site's own look leaves `main.css` untouched. Text size scales the page from 17px; language uses Google Translate; Alt+Shift+S reads selected text aloud. The backend holds the preferences; `localStorage` only keeps the logged-in user's copy so the next page paints straight away, and `js/main.js` corrects it from `GET /api/id`. Keep its lists (fonts, button styles, languages) in step with the backend's `model/preferences.py`.
@@ -79,16 +79,7 @@ its default target (`serve`); the frontend and API each have their own Makefile.
   - `base/`: reset, typography, container
   - `layout/`: header, slide-out menu, footer and contact panel
   - `components/`: pill buttons, contact form, chat bubble
-  - `pages/`: home and shared page styles, flow (Explore, About Us, Contact, an article, 404), pathway, hub, preferences, log in / sign up, survey
-
-## Open Coding Society pattern adaptation
-
-The `/pathway/` page uses the public CS Pathway's guided discovery pattern: a clear starting point, progressive steps,
-and scannable destination cards. XRCare's Spatial AI, co-pilot, training and pharmacy descriptions remain XRCare content
-in their existing sections. This implementation does not copy OCS source code, wording, marks, or assets; it adds no
-completion tracking or locked access. The journey is navigation only, and the page adds no collection of patient data.
-This describes the scope of the UI adaptation; it is not a legal, clinical, security, or regulatory certification of
-the wider product.
+  - `pages/`: home and shared page styles, flow (Explore, About Us, Contact, an article, 404), hub, preferences, log in / sign up, survey
 
 ## Deploying
 `.github/workflows/jekyll-gh-pages.yml` builds and publishes the site to GitHub Pages on every push to `main`, passing the Pages path (`/xrcare-frontend`) as `--baseurl` so every link, stylesheet, script and image works there; locally `baseurl` stays `""`. Once the backend is hosted, set `deployedPythonURI` in `js/api/config.js` and add the frontend's address to the backend's CORS list (`ALLOWED_ORIGINS` in its `.env`).

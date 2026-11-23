@@ -182,44 +182,18 @@ body.is-flow {
     @include below($bp-header) { max-width: 420px; width: 100%; margin: 0 auto; }
   }
 
-  // Mouse-style scroll hint
-  &__scroll {
-    position: absolute;
-    left: 50%;
-    bottom: 28px;
-    width: 24px;
-    height: 38px;
-    margin-left: -12px;
-    border: 2px solid rgba($white, 0.3);
-    border-radius: 14px;
-
-    span {
-      position: absolute;
-      top: 7px;
-      left: 50%;
-      width: 4px;
-      height: 8px;
-      margin-left: -2px;
-      border-radius: 2px;
-      background: $white;
-      animation: scroll-hint 1.8s ease-in-out infinite;
-    }
-
-    @include below($bp-header) { display: none; }
-  }
 }
 
-// Semi-opaque (frosted) button on the hero
+// Opaque button on the hero: icon, name, and a line saying what's there
 .hero-link {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px 16px 16px;
-  border: 1px solid rgba($white, 0.18);
+  padding: 14px 20px 14px 14px;
+  border: 1px solid rgba($white, 0.14);
   border-radius: 18px;
-  background: rgba($white, 0.08);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: $ink-raised;
+  box-shadow: 0 12px 36px rgba($black, 0.35);
   color: $white;
   font-size: 17px;
   font-weight: 600;
@@ -228,7 +202,7 @@ body.is-flow {
 
   &:hover {
     color: $white;
-    background: rgba($white, 0.16);
+    background: color-mix(in srgb, #{$accent} 12%, #{$ink-raised});
     border-color: rgba($accent, 0.6);
     translate: -4px 0;
 
@@ -249,7 +223,21 @@ body.is-flow {
     font-size: 17px;
   }
 
-  &__label { flex: 1; }
+  &__body {
+    flex: 1;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__label { line-height: 1.2; }
+
+  &__text {
+    color: $muted;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
 
   &__arrow {
     color: rgba($white, 0.6);
@@ -296,12 +284,6 @@ body.is-flow {
 
 @keyframes drift {
   to { transform: translate(60px, 40px) scale(1.15); }
-}
-
-@keyframes scroll-hint {
-  0% { opacity: 0; transform: translateY(0); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(12px); }
 }
 
 // The co-pilot graphic: rotating rings, beams from each input into the glowing core
@@ -1048,4 +1030,15 @@ body.is-flow {
   .reveal { opacity: 1; transform: none; }
   .pillar { opacity: 1; filter: none; }
   .pillar__trace path { stroke-dashoffset: 0; }
+}
+
+// Home is only the hero: exactly one screen, nothing to scroll to
+.is-home .spotlight {
+  height: 100vh;
+  height: 100svh;
+}
+
+// Stacked on narrow screens the hero can be taller than the screen, so let it grow there
+@include below($bp-header) {
+  .is-home .spotlight { height: auto; }
 }

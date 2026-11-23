@@ -1,7 +1,7 @@
 <!-- Footer on every page: logo, menu, contact details and copyright. Only the Contact page (variant "contact")
      adds "Ready to Transform Your Care Team?" with the contact details and form. Words come from the API (js/main.js, js/contact.js). -->
 {%- if include.variant == 'contact' %}
-<section class="contact-panel" aria-labelledby="contact-info">
+<section id="contact" class="contact-panel" aria-labelledby="contact-info">
   <div class="container">
     <h2 id="contact-info" class="contact-panel__heading" data-site-text="contact_heading"></h2>
     <div class="contact-panel__grid">

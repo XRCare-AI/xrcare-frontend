@@ -1,14 +1,8 @@
 # The menu (top bar, slide-out menu and footer)
 
 - label: Product
-  url: /
-- label: Learning Path
-  url: /pathway/
-- label: XRCare Features
-  url: /#features
-- label: Solutions
+  url: /product/
+- label: Explore Solutions
   url: /explore/
-- label: About Us
+- label: About
   url: /about-us/
-- label: Contact
-  url: /contact/

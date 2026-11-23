@@ -8,7 +8,6 @@ scripts:
 <!-- Sign up (POST /api/user): creates the account, logs it in and goes on to the survey (/welcome/) -->
 <div class="auth-form-wrap">
   <h1 class="auth__heading" data-site-text="signup.heading"></h1>
-  <p class="auth__subheading" data-site-text="signup.subheading"></p>
 
   <form class="auth-form" id="signup-form" novalidate>
     <div class="auth-field">
@@ -19,13 +18,13 @@ scripts:
       </div>
     </div>
     <div class="auth-field">
-      <label for="signup-uid" data-site-text="signup.username_label"></label>
+      <label for="signup-uid"><span class="auth-field__name" data-site-text="signup.username_label"></span>
+        <span class="auth-field__aside" id="signup-uid-hint">(<span data-site-text="signup.username_hint"></span>)</span></label>
       <div class="auth-field__control">
         <i class="fa-regular fa-user" aria-hidden="true"></i>
         <input id="signup-uid" name="uid" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"
                pattern="[A-Za-z0-9._\-]{3,40}" aria-describedby="signup-uid-hint" required>
       </div>
-      <p class="auth-field__hint" id="signup-uid-hint" data-site-text="signup.username_hint"></p>
     </div>
     <div class="auth-field">
       <label for="signup-email" data-site-text="signup.email_label"></label>

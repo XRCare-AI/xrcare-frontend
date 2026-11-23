@@ -1,13 +1,13 @@
 ---
 data_page: home
 layout: default
-body_class: is-flow
+body_class: is-flow is-home
 header: transparent
+footer: none
 scripts:
   - /js/page.js
 ---
-<!-- Home: a normal scrolling page. Its sections come from _data/pages/home.yml (js/page.js draws each layout:
-     spotlight, copilot, capabilities, pillars, audiences, cta). -->
+<!-- Home: just the hero, one screen with no scrolling (_data/pages/home.yml). Everything else is on /product/. -->
 <div class="flow" data-page="home">
   <div data-page-sections></div>
 </div>

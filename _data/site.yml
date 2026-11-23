@@ -57,6 +57,7 @@ login:
 account:
   log_in: Log in
   sign_up: Get Started
+  sign_up_short: Sign up
   log_out: Log out
   my_hub: My Hub
   preferences: Preferences
@@ -84,11 +85,6 @@ hub:
   email_label: Email
   role_label: Account type
   tiles:
-  - key: journey
-    icon: fa-solid fa-route
-    label: Learning Path
-    text: A guided tour of the co-pilot, care settings, features, and resources.
-    url: /pathway/
   - key: clinical
     icon: fa-solid fa-user-doctor
     label: Clinical Teams
@@ -135,7 +131,6 @@ auth:
 signup:
   title: Sign up
   heading: Create your account
-  subheading: It takes less than a minute.
   name_label: Full Name
   username_label: Username
   username_hint: 3-40 letters, numbers, dots, dashes or underscores

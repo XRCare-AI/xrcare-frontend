@@ -6,7 +6,7 @@ import { currentUser, swapGuestLinks } from './account.js';
 
 const assetURL = siteURL;  // images are files in this repo (images/)
 
-// Pages made of sections (Home, About Us, Explore, Contact): <div data-page="about-us"> names the page.
+// Pages made of sections (Home, Product, About Us, Explore): <div data-page="about-us"> names the page.
 // Each section from _data/pages/<page>.yml (built into the page) is drawn by its `layout` (LAYOUTS below) and fades
 // in when scrolled to. Only the Explore articles need the backend.
 document.addEventListener("DOMContentLoaded", async () => {
@@ -24,11 +24,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         // The sections arrive after the browser tried to jump to #anchor, so jump now
         const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
         if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
-        swapGuestLinks(await currentUser(), settings.account?.my_hub);
+        const user = await currentUser();
+        swapGuestLinks(user, settings.account?.my_hub);
+        if (user) heroSignedIn.forEach(([a, link]) => showHeroLink(a, link));
     } catch (error) {
         showError(error);
     }
 });
+
+// Hero buttons that change once we know the visitor is logged in (Log In becomes My Hub)
+const heroSignedIn = [];
+
+function showHeroLink(a, link) {
+    a.href = siteURL(link.url);
+    a.querySelector(".hero-link__icon").replaceChildren(icon(link.icon));
+    a.querySelector(".hero-link__label").textContent = link.label;
+    a.querySelector(".hero-link__text").textContent = link.text || "";
+}
 
 function block(section, content) {
     return el("section", { id: section.slug, class: `page-section page-section--${section.layout} theme-${section.theme}` }, content);
@@ -153,7 +165,7 @@ const LAYOUTS = {
                 el("figcaption", {}, "Smart glasses + spatial AI workflow")));
     },
 
-    // Home intro over the photo reel: the name and slogan on the left, see-through buttons to the main pages on the right
+    // Home intro over the photo reel: the name and slogan on the left, buttons to the main pages on the right
     spotlight(c) {
         const video = c.video ? el("video", { class: "spotlight__video", src: assetURL(c.video.src),
             poster: c.video.poster ? assetURL(c.video.poster) : null, muted: "", loop: "", playsinline: "",
@@ -167,12 +179,17 @@ const LAYOUTS = {
                     el("h1", { class: "spotlight__title reveal" }, c.title),
                     el("p", { class: "spotlight__slogan reveal", style: stagger(1) }, ...highlighted(c.slogan, c.highlight)),
                     c.badge ? el("img", { class: "spotlight__badge reveal", style: stagger(2), src: assetURL(c.badge.image), alt: c.badge.alt || "" }) : null),
-                el("nav", { class: "spotlight__links", "aria-label": "Start here" }, ...(c.links || []).map((link, i) =>
-                    el("a", { class: "hero-link reveal", href: siteURL(link.url), style: stagger(i + 1) },
-                        el("span", { class: "hero-link__icon" }, icon(link.icon)),
-                        el("span", { class: "hero-link__label" }, link.label),
-                        icon("fa-solid fa-arrow-right hero-link__arrow"))))),
-            el("a", { class: "spotlight__scroll", href: "#co-pilot", "aria-label": "Scroll down" }, el("span")));
+                el("nav", { class: "spotlight__links", "aria-label": "Start here" }, ...(c.links || []).map((link, i) => {
+                    const a = el("a", { class: "hero-link reveal", style: stagger(i + 1) },
+                        el("span", { class: "hero-link__icon" }),
+                        el("span", { class: "hero-link__body" },
+                            el("span", { class: "hero-link__label" }),
+                            el("span", { class: "hero-link__text" })),
+                        icon("fa-solid fa-arrow-right hero-link__arrow"));
+                    showHeroLink(a, link);
+                    if (link.signed_in) heroSignedIn.push([a, link.signed_in]);
+                    return a;
+                }))));
     },
 
     // The animated co-pilot graphic beside a paragraph about it (paragraph may hold <strong>)
@@ -255,27 +272,6 @@ const LAYOUTS = {
                     el("h3", { class: "audience__title" }, item.title),
                     el("p", { class: "audience__text" }, item.text),
                     el("span", { class: "audience__link" }, c.link_label || "Explore", icon("fa-solid fa-arrow-right"))))));
-    },
-
-    // Guided course-style cards inspired by the CS Pathway; each step links to existing XRCare content.
-    pathway(c) {
-        const steps = el("ol", { class: "pathway__steps", "aria-label": c.heading || "Learning path" },
-            ...(c.steps || []).map((step, i) => el("li", { class: `pathway-card${i === 0 ? " is-start" : ""}`,
-                style: stagger(i, 110) },
-                el("a", { class: "pathway-card__link", href: siteURL(step.url) },
-                    el("span", { class: "pathway-card__top" },
-                        el("span", { class: "pathway-card__number" }, step.number || pad(i + 1)),
-                        el("span", { class: "pathway-card__label" }, step.label || "Next step")),
-                    el("span", { class: "pathway-card__icon", "aria-hidden": "true" }, icon(step.icon)),
-                    el("span", { class: "pathway-card__title" }, step.title),
-                    el("span", { class: "pathway-card__text" }, step.text),
-                    el("span", { class: "pathway-card__action" }, step.action || "Explore", icon("fa-solid fa-arrow-right"))))));
-        return el("div", { class: "container pathway" },
-            el("header", { class: "section-head reveal" },
-                c.eyebrow ? el("p", { class: "pathway__eyebrow" }, c.eyebrow) : null,
-                el("h2", { class: "section-head__heading" }, c.heading),
-                c.text ? el("p", { class: "section-head__text" }, c.text) : null),
-            el("div", { class: "reveal", style: stagger(1) }, steps));
     },
 
     cta(c) {
