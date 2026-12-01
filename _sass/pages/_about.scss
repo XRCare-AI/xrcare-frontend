@@ -1,0 +1,521 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+// About Us: heading, the team honeycomb with its profile dialog, then Vision/Mission and the founder's
+// quote. Drawn by js/about.js and js/page.js.
+
+$hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+$hex-ratio: 1.1547;                 // a pointy-top hexagon's height / width
+$ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+$hex-edge: #23324f;                 // hexagon outline at rest
+$hex-fill: #0b1630;                 // behind a portrait while it loads
+
+// Hero ------------------------------------------------------------------------------------------------------------
+
+.page-section--about_hero {
+  padding: $header-height + 110px 0 90px;
+
+  @include below($bp-header) { padding: $header-height-mobile + 70px 0 70px; }
+}
+
+.about-hero {
+  position: relative;
+
+  .container { position: relative; }
+
+  &__title {
+    margin: 0;
+    font-family: $font-display;
+    font-size: clamp(42px, 7.2vw, 100px);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: $white;
+  }
+
+  &__text {
+    max-width: 32em;
+    margin: 28px 0 0;
+    font-size: clamp(18px, 2vw, 26px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: rgba($white, 0.82);
+  }
+
+  &__accent { color: $accent; }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    margin-top: 44px;
+  }
+
+  // Email address underlined from the left on hover
+  &__email {
+    padding-bottom: 4px;
+    font-family: $font-display;
+    font-size: clamp(20px, 2.6vw, 30px);
+    color: $white;
+    text-decoration: none;
+    background: linear-gradient($accent, $accent) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.45s $ease-out, color 0.3s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: $accent;
+      background-size: 100% 2px;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $muted;
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.25s ease;
+
+    .fa-arrow-up-right-from-square { font-size: 11px; }
+
+    &:hover,
+    &:focus-visible { color: $accent; }
+  }
+}
+
+// Team ------------------------------------------------------------------------------------------------------------
+
+.page-section--team {
+  padding: 40px 0 0;
+}
+
+.team {
+  &__heading {
+    margin: 0 0 20px;
+    color: $accent;
+    font-family: $font-display;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 56px;
+  }
+
+  &__filter {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 1px solid $line;
+    border-radius: 999px;
+    background: transparent;
+    color: $muted;
+    font-family: $font-body;
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+
+    &:hover { color: $white; border-color: $accent; }
+
+    &:focus-visible { outline: 2px solid $accent; outline-offset: 2px; }
+
+    &[aria-pressed="true"] {
+      color: $ink;
+      background: $accent;
+      border-color: $accent;
+      font-weight: 600;
+    }
+  }
+
+  &__honeycomb { padding-bottom: 100px; }
+}
+
+// Rows of hexagons that interlock: each row starts --x hexagon widths in and tucks up under the one above.
+// --w (hexagon width) and --g (gap) are set by js/about.js.
+.honeycomb {
+  max-width: 100%;
+  margin: 0 auto;
+
+  &__row {
+    display: flex;
+    gap: var(--g);
+    margin-left: calc(var(--x, 0) * (var(--w) + var(--g)));
+
+    & + & { margin-top: calc(var(--w) * -0.2887 + var(--g) * 0.866); }
+  }
+
+  &--single &__row + &__row { margin-top: calc(var(--w) * -0.1); }
+}
+
+// A hexagon: an outline (.hex) around the picture (.hex__inner)
+.hex {
+  position: absolute;
+  inset: 0;
+  background: $hex-edge;
+  clip-path: $hexagon;
+  transition: background-color 0.35s ease;
+
+  &__inner {
+    position: absolute;
+    inset: 3px;
+    overflow: hidden;
+    background: $hex-fill;
+    clip-path: $hexagon;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  &__initials {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: $font-display;
+    font-size: 36px;
+    font-weight: 600;
+    color: $accent;
+    background: radial-gradient(ellipse at top right, rgba($violet, 0.3), transparent 70%);
+  }
+}
+
+.hex-card {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * #{$hex-ratio});
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $white;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  // Rises into place once scrolled to (js/about.js adds .is-in); lifts on hover
+  opacity: 0;
+  translate: 0 70px;
+  scale: 0.9;
+  transition: opacity 0.9s ease, translate 1s $ease-out, scale 1s $ease-out, transform 0.35s $ease-out, filter 0.35s ease;
+  transition-delay: var(--delay, 0ms), var(--delay, 0ms), var(--delay, 0ms), 0ms, 0ms;
+
+  &.is-in {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+
+  &:hover { transform: translateY(-6px); }
+
+  &:hover,
+  &:focus-visible {
+    z-index: 2;
+    outline: none;
+    filter: drop-shadow(0 0 16px rgba($accent, 0.55));
+
+    .hex { background: $accent; }
+  }
+
+  .hex__image {
+    translate: 0 var(--py, 0px);   // drifts against the scroll (js/about.js)
+    scale: 1.14;
+    transition: scale 0.8s $ease-out;
+  }
+
+  &:hover .hex__image { scale: 1.2; }
+
+  // Darken the bottom so the name pill reads over any photo
+  .hex__inner::after {
+    content: "";
+    position: absolute;
+    inset: 48% 0 0;
+    background: linear-gradient(transparent, rgba($ink, 0.85));
+    pointer-events: none;
+  }
+
+  // First name and role
+  &__pill {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 17%;
+    display: flex;
+    align-items: center;
+    max-width: 76%;
+    padding: 3px;
+    border: 1px solid $line;
+    border-radius: 999px;
+    background: rgba($ink, 0.92);
+    transform: translateX(-50%);
+    transition: transform 0.35s $ease-out, border-color 0.3s ease;
+
+    b {
+      flex: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: $gradient;
+      color: $ink;
+      font-family: $font-display;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    span {
+      overflow: hidden;
+      padding: 0 10px 0 7px;
+      font-size: 10.5px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &:hover &__pill {
+    transform: translateX(-50%) translateY(-3px);
+    border-color: rgba($accent, 0.5);
+  }
+}
+
+// Profile dialog (a <dialog>, opened with showModal) ----------------------------------------------------------------
+
+body:has(.profile[open]) { overflow: hidden; }
+
+.profile {
+  width: min(880px, calc(100% - 40px));
+  max-width: none;
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: 22px;
+  background: $ink-raised;
+  color: $white;
+  box-shadow: 0 0 70px rgba($accent, 0.1);
+  overflow: auto;
+
+  &[open] { animation: profile-in 0.45s $ease-out; }
+
+  &::backdrop {
+    background: rgba($ink, 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  &__sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+    padding: 38px;
+
+    @include below($bp-phone) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 24px;
+      padding: 30px 22px;
+      text-align: center;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+
+  &__photo {
+    position: relative;
+    inset: auto;
+    width: 260px;
+    height: 260px * $hex-ratio;
+    background: $accent;
+
+    @include below($bp-phone) {
+      width: 200px;
+      height: 200px * $hex-ratio;
+    }
+  }
+
+  &__body {
+    min-width: 0;
+
+    &.is-swapping { animation: profile-swap 0.4s ease; }
+  }
+
+  &__group {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 3px 12px;
+    border: 1px solid rgba($accent, 0.4);
+    border-radius: 999px;
+    color: $accent;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__name {
+    margin: 0 0 4px;
+    font-family: $font-display;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: $white;
+  }
+
+  &__role {
+    margin: 0 0 16px;
+    color: $accent;
+    font-size: 15px;
+  }
+
+  &__bio {
+    max-height: 38vh;
+    overflow: auto;
+    margin-bottom: 22px;
+    padding-right: 6px;
+    text-align: left;
+    scrollbar-width: thin;
+    scrollbar-color: rgba($white, 0.2) transparent;
+
+    p {
+      margin: 0 0 12px;
+      color: rgba($white, 0.75);
+      font-size: 15px;
+      line-height: 1.7;
+
+      &:last-child { margin-bottom: 0; }
+    }
+
+    b, strong { color: $white; }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 18px;
+    border-top: 1px solid $line;
+    font-size: 14px;
+
+    @include below($bp-phone) { justify-content: center; }
+  }
+
+  &__links a {
+    margin-right: 18px;
+    color: $accent;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $muted;
+    font-size: 13px;
+  }
+
+  &__button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: transparent;
+    color: $white;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: $accent;
+      border-color: $accent;
+      outline: none;
+    }
+  }
+}
+
+@keyframes profile-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.95); }
+}
+
+@keyframes profile-swap {
+  from { opacity: 0; transform: translateX(10px); }
+}
+
+// Vision, Mission and the founder's quote -----------------------------------------------------------------------------
+
+.page-section--about {
+  padding: 120px 0 90px;
+
+  @include below($bp-phone) { padding: 80px 0 60px; }
+}
+
+.about-intro__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: stretch;
+
+  @include below($bp-desktop-small) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include below($bp-phone) { grid-template-columns: 1fr; }
+}
+
+.quote-card {
+  position: relative;
+  margin: 0;
+  padding: 30px 30px 28px;
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba($accent, 0.14), rgba($violet, 0.18));
+  border: 1px solid rgba($accent, 0.3);
+  transition: opacity 0.9s $ease-quint var(--delay, 0ms), transform 0.9s $ease-quint var(--delay, 0ms);
+
+  @include below($bp-desktop-small) { grid-column: 1 / -1; }
+
+  &__image {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid $accent;
+  }
+
+  &__text {
+    margin: 0 0 18px;
+    font-family: $font-display;
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: $white;
+  }
+
+  &__by {
+    display: flex;
+    flex-direction: column;
+    color: $muted;
+    font-size: 14px;
+
+    strong { color: $white; font-size: 15px; }
+  }
+}
+
+// Motion off: everything in place, nothing loops ----------------------------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-card { opacity: 1; translate: none; scale: none; transition: none; }
+  .profile[open],
+  .profile__body.is-swapping { animation: none; }
+}
