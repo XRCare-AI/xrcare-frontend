@@ -26,13 +26,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Top row: the recommended page (from the chosen purpose) and "Update my answers", which opens the pop-up.
-    // Before the survey is taken there is no recommendation, just a link to the survey.
+    // Before the survey is taken the row stays empty (and hidden); the survey link is in "Your XRCare journey".
     const actions = document.querySelector("[data-hub-actions]");
     const purposeQuestion = survey.questions.find(q => q.id === "purpose");
     const purpose = purposeQuestion?.options.find(o => o.id === answers.purpose);
-    if (user.needs_survey) {
-        actions.append(el("a", { class: "pill-button", href: siteURL("/welcome/") }, hub.take_survey, icon("fa-solid fa-arrow-right")));
-    } else {
+    if (!user.needs_survey) {
         if (purpose?.recommend) {
             actions.append(el("div", { class: "hub-recommend" },
                 el("span", { class: "hub-recommend__kicker" }, hub.recommended),
@@ -118,16 +116,60 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     drawRows(false);
 
-    // Links into the site, stacked; the one matching the user's purpose comes first and is marked "For you"
-    const tiles = [...(hub.tiles || [])].sort((a, b) =>
-        Number(b.key === answers.purpose) - Number(a.key === answers.purpose));
-    document.querySelector("[data-hub-tiles]").append(...tiles.map(tile => {
-        const mine = tile.key === answers.purpose;
-        return el("a", { class: `hub-link${mine ? " is-mine" : ""}`, href: siteURL(tile.url) },
-            el("span", { class: "hub-link__icon" }, icon(tile.icon)),
+    // Your XRCare journey: the one page picked for the user ("For you", from the survey) or, before the survey,
+    // a cyan box that opens it; then Trainings (/trainings/)
+    const link = (item, { mine = false, survey = false } = {}) =>
+        el("a", { class: `hub-link${mine ? " is-mine" : ""}${survey ? " hub-link--survey" : ""}`, href: siteURL(item.url) },
+            el("span", { class: "hub-link__icon" }, icon(item.icon)),
             el("span", { class: "hub-link__text" },
-                el("span", { class: "hub-link__label" }, tile.label, mine ? el("span", { class: "hub-link__badge" }, hub.for_you) : null),
-                el("span", { class: "hub-link__desc" }, tile.text)),
+                el("span", { class: "hub-link__label" }, item.label, mine ? el("span", { class: "hub-link__badge" }, hub.for_you) : null),
+                el("span", { class: "hub-link__desc" }, item.text)),
             icon("fa-solid fa-arrow-right hub-link__arrow"));
-    }));
+    const forYou = (hub.tiles || []).find(tile => tile.key === answers.purpose);
+    document.querySelector("[data-hub-tiles]").append(...[
+        user.needs_survey
+            ? link({ icon: "fa-solid fa-clipboard-list", label: hub.take_survey, text: hub.survey_text, url: "/welcome/" }, { survey: true })
+            : forYou ? link(forYou, { mine: true }) : null,
+        hub.trainings_link ? link(hub.trainings_link) : null,
+    ].filter(Boolean));
+
+    // Admins: every user's trainings. The backend only answers this for an admin (GET /api/trainings/users).
+    if (user.is_admin) drawTeam(site.settings);
 });
+
+// Team trainings (admin only): one row per user, a cell per training, linking to that user's Trainings page
+async function drawTeam(settings) {
+    const team = settings.hub?.team || {};
+    const trainings = settings.trainings?.list || [];
+    const box = document.querySelector("[data-hub-team]");
+    const body = document.querySelector("[data-hub-team-body]");
+    box.hidden = false;
+    let users;
+    try {
+        users = await apiRequest("/api/trainings/users");
+    } catch (error) {
+        body.append(el("p", { class: "hub-team__note" }, error.status ? error.message : team.error));
+        return;
+    }
+    const fill = (text, values) => (text || "").replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "—");
+    const when = iso => iso ? formatDate(iso.slice(0, 10)).long : "—";
+    const latest = u => Object.values(u.trainings).map(t => t.last_at).filter(Boolean).sort().at(-1);
+    body.append(el("div", { class: "training-table__scroll" }, el("table", { class: "training-table hub-team__table" },
+        el("thead", {}, el("tr", {},
+            el("th", { scope: "col" }, team.user),
+            ...trainings.map(t => el("th", { scope: "col" }, el("i", { class: t.icon, "aria-hidden": "true" }), " ", t.label)),
+            el("th", { scope: "col" }, team.last),
+            el("th", { scope: "col" }, el("span", { class: "sr-only" }, team.view)))),
+        el("tbody", {}, ...users.map(u => el("tr", {},
+            el("th", { scope: "row" }, el("span", { class: "hub-team__name" }, u.name), el("span", { class: "hub-team__uid" }, "@" + u.uid)),
+            ...trainings.map(t => {
+                const sum = u.trainings[t.key];
+                return el("td", {}, sum?.sessions
+                    ? [el("span", { class: "hub-team__main" }, fill(team.completed, sum)),
+                       el("span", { class: "hub-team__sub" }, fill(team.detail, sum))]
+                    : el("span", { class: "hub-team__sub" }, team.none));
+            }),
+            el("td", {}, when(latest(u))),
+            el("td", { class: "is-number" }, el("a", { class: "hub__edit", href: siteURL("/trainings/") + "?user=" + encodeURIComponent(u.uid) },
+                team.view, el("i", { class: "fa-solid fa-arrow-right", "aria-hidden": "true" })))))))));
+}

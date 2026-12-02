@@ -1,0 +1,27 @@
+---
+body_class: is-flow is-hub
+header: transparent
+title_setting: trainings.title
+scripts:
+  - /js/trainings.js
+---
+<!-- Trainings (/trainings/), linked from My Hub's "Your XRCare journey": the logged-in user's XR practice for each
+     training (CPR learning, IV machine regulation) as tabs. Sessions come from the backend (GET /api/trainings);
+     every label comes from the "trainings" setting in _data/site.yml. Logged-out visitors go to Log in
+     (js/trainings.js). -->
+<div class="hub trainings" data-trainings>
+  <div class="pagehead__glow" aria-hidden="true"></div>
+  <div class="container">
+    <header class="trainings__head">
+      <a class="trainings__back" href="{{ '/account/' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-site-text="trainings.back">My Hub</span></a>
+      <h1 class="hub__greeting" data-site-text="trainings.heading">Trainings</h1>
+      <p class="hub__since trainings__intro" data-site-text="trainings.intro"></p>
+    </header>
+
+    <p class="trainings__status" data-trainings-status role="status" data-site-text="trainings.loading"></p>
+
+    <!-- One tab and one panel per training, built by js/trainings.js -->
+    <div class="prefs-tabs" role="tablist" data-trainings-tabs hidden></div>
+    <div data-trainings-panels></div>
+  </div>
+</div>

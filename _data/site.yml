@@ -72,7 +72,24 @@ hub:
   retake_survey: Retake the survey
   close: Close
   take_survey: Take the 1-minute survey
+  survey_text: Tell us what brings you here and we’ll point you to what fits.
   explore_heading: Your XRCare journey
+  trainings_link:
+    icon: fa-solid fa-chart-line
+    label: Trainings
+    text: Your CPR and IV pump practice, scores and errors over time.
+    url: /trainings/
+  # Admin only (GET /api/trainings/users): every user's trainings, below the two boxes
+  team:
+    heading: Team trainings
+    note: Only admins see this. Every user’s XR training sessions.
+    user: User
+    last: Last session
+    none: No sessions yet
+    completed: "{sessions} sessions"
+    detail: "{completed} fully completed · avg score {avg_score}"
+    view: View
+    error: Team trainings come from the XRCare server, which isn’t reachable right now.
   for_you: For you
   account_heading: Account
   edit: Edit
@@ -115,6 +132,117 @@ hub:
     label: Contact
     text: Book a conversation with our team.
     url: /contact/
+# Trainings page (/trainings/): labels for the session data in the backend (GET /api/trainings).
+# Metric and error keys match the backend's model/training.py. better: "higher" or "lower" is good;
+# target is the range to aim for (drawn as a band on the chart).
+trainings:
+  title: Trainings
+  back: My Hub
+  heading: Trainings
+  viewing: "{name}’s trainings"
+  viewing_intro: "You’re viewing this as an admin: every XR practice session {name} has run, as XRCare’s AI co-pilot measured it."
+  intro: Every XR practice session, as XRCare’s AI co-pilot measured it. Scores, the errors you made, how many you caught yourself, and the skills behind them.
+  loading: Loading your training history…
+  empty: No sessions yet. Your results show up here after your first XR training.
+  error: Training history comes from the XRCare server, which isn’t reachable right now.
+  kpi_heading: Latest week, compared with the first
+  sessions: Sessions
+  summary: "{count} sessions · {time} practiced since {date}"
+  avg_score: Average score
+  errors_per_session: Errors per session
+  self_catch: Errors self-caught
+  from_first_week: "{value} in the first week"
+  first_week: First week
+  latest_week: Latest week
+  score_heading: Score per session
+  errors_heading: Errors per session
+  errors_caught_label: Self-caught
+  errors_flagged_label: Flagged by AI
+  error_types_heading: Where the errors were
+  error_types_note: Average per session, first week against latest week
+  skills_heading: Skill measures
+  target: Target
+  sessions_heading: Recent sessions
+  table_date: Date
+  table_scenario: Scenario
+  table_score: Score
+  table_errors: Errors (caught)
+  table_steps: Steps
+  table_prompts: AI prompts
+  table_duration: Length
+  list:
+  - key: cpr
+    icon: fa-solid fa-heart-pulse
+    label: CPR learning
+    text: Adult high-quality CPR with real-time compression feedback.
+    metrics:
+    - key: compression_rate
+      label: Compression rate
+      unit: /min
+      better: target
+      target: [100, 120]
+    - key: depth_accuracy
+      label: Correct depth (5–6 cm)
+      unit: "%"
+      better: higher
+      target: [90, 100]
+    - key: recoil
+      label: Full chest recoil
+      unit: "%"
+      better: higher
+      target: [90, 100]
+    - key: compression_fraction
+      label: Hands-on time (CCF)
+      unit: "%"
+      better: higher
+      target: [80, 100]
+    - key: time_to_compressions
+      label: Time to first compression
+      unit: s
+      better: lower
+      target: [0, 10]
+    errors:
+      too_shallow: Compressions too shallow
+      rate_off: Rate outside 100–120
+      incomplete_recoil: Incomplete recoil
+      long_pause: Pause over 10 s
+      hand_position: Hand position off center
+  - key: iv
+    icon: fa-solid fa-syringe
+    label: IV machine regulation
+    text: Programming and running an infusion pump safely.
+    metrics:
+    - key: programming_accuracy
+      label: Pump programmed correctly
+      unit: "%"
+      better: higher
+      target: [95, 100]
+    - key: verification
+      label: Rights of medication checked
+      unit: "%"
+      better: higher
+      target: [95, 100]
+    - key: line_trace
+      label: Line traced to the patient
+      unit: "%"
+      better: higher
+      target: [95, 100]
+    - key: alarm_response
+      label: Alarm response time
+      unit: s
+      better: lower
+      target: [0, 20]
+    - key: time_to_infusion
+      label: Time to start infusion
+      unit: s
+      better: lower
+      target: [0, 240]
+    errors:
+      wrong_rate: Wrong rate entered
+      vtbi_mismatch: Volume to be infused mismatch
+      skipped_line_trace: Skipped line trace
+      missed_id_check: Missed patient ID check
+      alarm_unresolved: Alarm left unresolved
 auth:
   panel_heading: Care teams, amplified.
   panel_text: Immersive XR practice and a proactive AI co-pilot, built for the people who deliver care.
