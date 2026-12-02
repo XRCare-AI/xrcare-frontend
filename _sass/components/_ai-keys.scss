@@ -1,0 +1,52 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+// AI keys tab on the Preferences page (js/ai-keys.js). The card, inputs, hints, statuses and buttons are the page's
+// own classes (.prefs-card, .prefs-input, .prefs-hint, .prefs-status, .pill-button, .hub__cancel); this file only lays
+// out the two provider boxes and the "Key saved" label.
+
+// Keys save with their own buttons, so the page's "Save preferences" bar would only confuse on this tab
+.prefs__form:has(#prefs-panel-keys:not([hidden])) .prefs-actions { display: none; }
+
+.ai-keys__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+
+  @include below($bp-phone) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ai-keys__provider {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid $line;
+  border-radius: $radius;
+}
+
+.ai-keys__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-keys__name {
+  margin: 0;
+  color: $white;
+  font-family: $font-display;
+  font-size: 18px;
+}
+
+// "No key saved" / "Key saved"; the saved state uses the accent so it is easy to spot
+.ai-keys__state {
+  padding: 3px 10px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  color: $muted;
+  font-size: 12px;
+  white-space: nowrap;
+
+  &.is-saved { border-color: $accent; color: $accent; }
+}

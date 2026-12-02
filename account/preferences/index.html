@@ -4,6 +4,7 @@ header: transparent
 title_setting: account.preferences
 scripts:
   - /js/preferences.js
+  - /js/ai-keys.js
 ---
 <!-- Preferences (/account/preferences/), opened from the account menu in the top right. Laid out like Open Coding
      Society's dashboard Preferences tab: Appearance (pick a starting point, fine-tune, live preview),
@@ -23,6 +24,7 @@ scripts:
       <button type="button" role="tab" class="prefs-tabs__tab" id="prefs-tab-appearance" aria-controls="prefs-panel-appearance" aria-selected="true"><i class="fa-solid fa-palette" aria-hidden="true"></i>Appearance</button>
       <button type="button" role="tab" class="prefs-tabs__tab" id="prefs-tab-voice" aria-controls="prefs-panel-voice" aria-selected="false" tabindex="-1"><i class="fa-solid fa-language" aria-hidden="true"></i>Language &amp; voice</button>
       <button type="button" role="tab" class="prefs-tabs__tab" id="prefs-tab-tracking" aria-controls="prefs-panel-tracking" aria-selected="false" tabindex="-1"><i class="fa-solid fa-person-rays" aria-hidden="true"></i>Head tracking</button>
+      <button type="button" role="tab" class="prefs-tabs__tab" id="prefs-tab-keys" aria-controls="prefs-panel-keys" aria-selected="false" tabindex="-1"><i class="fa-solid fa-key" aria-hidden="true"></i>AI keys</button>
     </div>
 
     <form class="prefs__form" data-prefs-form novalidate>
@@ -208,6 +210,50 @@ scripts:
             <button type="button" class="hub__cancel" data-calibration-reset>Reset calibration</button>
           </div>
           <p class="prefs-status" data-tracking-status role="status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <!-- ===== AI keys (js/ai-keys.js): saved straight away with their own buttons, not with "Save preferences".
+           The inputs have no name, so the preferences form ignores them. ===== -->
+      <section class="prefs-panel" id="prefs-panel-keys" role="tabpanel" aria-labelledby="prefs-tab-keys" hidden data-ai-keys>
+        <section class="hub-box prefs-card">
+          <h2 class="hub-card__title"><i class="fa-solid fa-key" aria-hidden="true"></i> Your AI keys</h2>
+          <p class="prefs-hint">Save your own Gemini or Groq API key and the chat assistant uses it before XRCare's shared keys, with no message limit. Keys are checked, encrypted and never shown again.</p>
+          <p class="prefs-hint"><strong>Order used:</strong> your Gemini → your Groq → XRCare's Gemini → XRCare's Groq</p>
+          <p class="prefs-status is-error" data-keys-unavailable hidden>Personal keys aren't available on this server yet.</p>
+          <div class="ai-keys__grid">
+          <div class="ai-keys__provider" data-provider="gemini">
+            <div class="ai-keys__head">
+              <h3 class="ai-keys__name">Gemini</h3>
+              <span class="ai-keys__state" data-key-state>No key saved</span>
+            </div>
+            <p class="prefs-hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Create a Gemini API key</a> in Google AI Studio, paste it below and select Save key. Don't share it with anyone.</p>
+            <label class="prefs-field" for="ai-key-gemini">Gemini API key
+              <input class="prefs-input" id="ai-key-gemini" type="password" autocomplete="off" spellcheck="false" data-key-input>
+            </label>
+            <div class="prefs-inline">
+              <button type="button" class="pill-button pill-button--small" data-key-save>Save key</button>
+              <button type="button" class="hub__cancel" data-key-remove hidden>Remove key</button>
+            </div>
+            <p class="prefs-status" data-key-status role="status" aria-live="polite"></p>
+          </div>
+          <div class="ai-keys__provider" data-provider="groq">
+            <div class="ai-keys__head">
+              <h3 class="ai-keys__name">Groq</h3>
+              <span class="ai-keys__state" data-key-state>No key saved</span>
+            </div>
+            <p class="prefs-hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Create a Groq API key</a> in the Groq console, paste it below and select Save key. Don't share it with anyone.</p>
+            <label class="prefs-field" for="ai-key-groq">Groq API key
+              <input class="prefs-input" id="ai-key-groq" type="password" autocomplete="off" spellcheck="false" data-key-input>
+            </label>
+            <div class="prefs-inline">
+              <button type="button" class="pill-button pill-button--small" data-key-save>Save key</button>
+              <button type="button" class="hub__cancel" data-key-remove hidden>Remove key</button>
+            </div>
+            <p class="prefs-status" data-key-status role="status" aria-live="polite"></p>
+          </div>
+          </div>
+          <p class="prefs-hint">Removing a key deletes it from XRCare. To stop it working everywhere, also delete it in your Google AI Studio or Groq account.</p>
         </section>
       </section>
 

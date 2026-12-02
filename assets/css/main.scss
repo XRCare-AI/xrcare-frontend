@@ -21,5 +21,6 @@
 @use "pages/flow";       // Explore, About Us, Contact, an article, 404
 @use "pages/hub";        // My Hub (/account/)
 @use "pages/preferences"; // Preferences (/account/preferences/), head-tracking pointer, Google Translate
+@use "components/ai-keys";  // AI keys tab on the Preferences page
 @use "pages/auth";       // Log in / Sign up
 @use "pages/survey";     // first-login survey
