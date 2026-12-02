@@ -1,7 +1,7 @@
 @use "../abstracts/tokens" as *;
 @use "../abstracts/mixins" as *;
 
-// The other pages in the home page's style: Explore, About Us, Contact, an article, 404
+// The other pages in the home page's style: Explore, Contact, an article, 404 (About Us: pages/_about.scss)
 
 .section-head__text {
   max-width: 640px;
@@ -13,8 +13,7 @@
 
 // Page heads ---------------------------------------------------------------------------------------------------
 
-.page-section--pagehead,
-.page-section--about {
+.page-section--pagehead {
   padding: $header-height + 90px 0 70px;
 
   @include below($bp-header) { padding-top: $header-height-mobile + 60px; }
@@ -410,162 +409,6 @@ html:has(.page-section--subnav) {
     font-size: 15px;
 
     i { transition: transform 0.3s $ease-quint; }
-  }
-}
-
-// About Us -------------------------------------------------------------------------------------------------------
-
-.about-intro {
-  position: relative;
-
-  &__head { margin-bottom: 56px; }
-
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr);
-    gap: 20px;
-    align-items: stretch;
-
-    @include below($bp-desktop-small) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @include below($bp-phone) { grid-template-columns: 1fr; }
-  }
-}
-
-.quote-card {
-  position: relative;
-  margin: 0;
-  padding: 30px 30px 28px;
-  border-radius: 22px;
-  background: linear-gradient(150deg, rgba($accent, 0.14), rgba($violet, 0.18));
-  border: 1px solid rgba($accent, 0.3);
-  transition: opacity 0.9s $ease-quint var(--delay, 0ms), transform 0.9s $ease-quint var(--delay, 0ms);
-
-  @include below($bp-desktop-small) { grid-column: 1 / -1; }
-
-  &__image {
-    width: 64px;
-    height: 64px;
-    margin-bottom: 18px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top;
-    border: 2px solid $accent;
-  }
-
-  &__text {
-    margin: 0 0 18px;
-    font-family: $font-display;
-    font-size: 19px;
-    line-height: 1.5;
-    font-weight: 500;
-    color: $white;
-  }
-
-  &__by {
-    display: flex;
-    flex-direction: column;
-    color: $muted;
-    font-size: 14px;
-
-    strong { color: $white; font-size: 15px; }
-  }
-}
-
-.page-section--team {
-  padding: 60px 0 130px;
-}
-
-.team-grid__group {
-  & + & { margin-top: 90px; }
-
-  .section-head__heading { margin-bottom: 30px; }
-}
-
-.team-grid__members {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.member-card {
-  padding: 22px;
-  border: 1px solid $line;
-  border-radius: 22px;
-  background: linear-gradient(170deg, rgba($white, 0.05), rgba($white, 0.015));
-  transition: border-color 0.3s ease, opacity 0.9s $ease-quint var(--delay, 0ms), transform 0.9s $ease-quint var(--delay, 0ms);
-
-  &:hover { border-color: rgba($accent, 0.3); }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-
-  &__image {
-    flex: none;
-    width: 76px;
-    height: 76px;
-    border-radius: 20px;
-    object-fit: cover;
-    object-position: top;
-    background: #0d1a3d;
-  }
-
-  &__name {
-    margin: 0 0 4px;
-    font-family: $font-display;
-    font-size: 17px;
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: $white;
-  }
-
-  &__role {
-    margin: 0;
-    color: $accent;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  &__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: $muted;
-    font-family: $font-body;
-    font-size: 14px;
-    cursor: pointer;
-
-    i { font-size: 11px; transition: transform 0.25s ease; }
-
-    &:hover { color: $white; }
-
-    &[aria-expanded="true"] i { transform: rotate(180deg); }
-  }
-
-  &__bio {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid $line;
-    animation: panel-in 0.4s $ease-quint;
-
-    p {
-      margin: 0 0 12px;
-      color: rgba($white, 0.75);
-      font-size: 15px;
-      line-height: 1.65;
-
-      &:last-child { margin-bottom: 0; }
-    }
-
-    b, strong { color: $white; }
   }
 }
 

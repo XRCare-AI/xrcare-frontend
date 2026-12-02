@@ -3,6 +3,7 @@ import { apiRequest } from './api/config.js';
 import { getSite, getPage, siteURL, el, lines, formatDate, showError } from './site.js';
 import { setTitle } from './main.js';
 import { currentUser, swapGuestLinks } from './account.js';
+import { aboutHero, teamHoneycomb } from './about.js';
 
 const assetURL = siteURL;  // images are files in this repo (images/)
 
@@ -379,13 +380,15 @@ const LAYOUTS = {
             el("div", { class: "reveal", style: stagger(1) }, articleList(c)));
     },
 
-    // About Us intro: heading and text, Vision/Mission cards, and the founder's quote
+    // About Us hero: letters slide up into the heading, its last word cycles; contact links below (js/about.js)
+    about_hero: aboutHero,
+
+    // About Us: heading and text, Vision/Mission cards, and the founder's quote
     about(c) {
         return el("div", { class: "container about-intro" },
-            el("div", { class: "pagehead__glow", "aria-hidden": "true" }),
-            el("div", { class: "about-intro__head" },
-                el("h1", { class: "pagehead__title reveal" }, ...highlighted(c.heading, c.highlight)),
-                el("p", { class: "pagehead__text reveal", style: stagger(1) }, c.text)),
+            el("header", { class: "section-head" },
+                el("h2", { class: "section-head__heading reveal" }, ...highlighted(c.heading, c.highlight)),
+                c.text ? el("p", { class: "section-head__text reveal", style: stagger(1) }, c.text) : null),
             el("div", { class: "about-intro__grid" },
                 ...(c.columns || []).map((col, i) => el("div", { class: "mini-card reveal", style: stagger(i + 1, 150) },
                     col.icon ? el("span", { class: "mini-card__icon" }, icon(col.icon)) : null,
@@ -397,28 +400,6 @@ const LAYOUTS = {
                     el("figcaption", { class: "quote-card__by" }, el("strong", {}, c.quote.author), c.quote.role ? el("span", {}, c.quote.role) : null)) : null));
     },
 
-    // Team: a card per person; the bio opens below the card's name
-    team(c) {
-        return el("div", { class: "container team-grid" }, ...(c.groups || []).map(group =>
-            el("div", { class: "team-grid__group" },
-                el("h2", { class: "section-head__heading reveal" }, group.heading),
-                el("div", { class: "team-grid__members" }, ...group.members.map((m, i) => {
-                    const bio = el("div", { class: "member-card__bio", hidden: "" }, ...(m.bio || []).map(html => el("p", { html })));
-                    const toggle = el("button", { type: "button", class: "member-card__toggle", "aria-expanded": "false" },
-                        el("span", {}, c.read_bio || "Read bio"), icon("fa-solid fa-chevron-down"));
-                    toggle.addEventListener("click", () => {
-                        const open = bio.hidden;
-                        bio.hidden = !open;
-                        toggle.setAttribute("aria-expanded", String(open));
-                        toggle.querySelector("span").textContent = open ? (c.hide_bio || "Hide bio") : (c.read_bio || "Read bio");
-                    });
-                    return el("article", { class: "member-card reveal", style: stagger(i, 100) },
-                        el("div", { class: "member-card__head" },
-                            el("img", { class: "member-card__image", src: assetURL(m.image), alt: "", loading: "lazy" }),
-                            el("div", {},
-                                el("h3", { class: "member-card__name", html: m.name }),
-                                el("p", { class: "member-card__role", html: m.title }))),
-                        toggle, bio);
-                })))));
-    },
+    // Team: a honeycomb of portraits with group filters; each opens a profile with the full bio (js/about.js)
+    team: teamHoneycomb,
 };

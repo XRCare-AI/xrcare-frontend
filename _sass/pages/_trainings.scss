@@ -1,0 +1,378 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+// Trainings (/trainings/): CPR learning and IV machine regulation, one tab each. Built on My Hub's page
+// (.hub, .hub-box, .hub-card__title) and Preferences' tabs (.prefs-tabs).
+// Chart colors: cyan ($accent) = self-caught / latest week / the line; violet = flagged by the AI;
+// a neutral white = the first week. Text never wears a series color.
+
+$chart-neutral: rgba($white, 0.38);
+
+.trainings {
+  &__head { margin-bottom: 28px; }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: $muted;
+    font-size: 14px;
+
+    &:hover { color: $white; }
+  }
+
+  &__intro { max-width: 680px; }
+
+  &__status {
+    margin: 0;
+    color: $muted;
+    font-size: 15px;
+  }
+}
+
+.training {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   // keeps wide children (the table) from stretching the page on phones
+  gap: 20px;
+
+  &[hidden] { display: none; }
+
+  &__about,
+  &__summary {
+    margin: 0;
+    color: $muted;
+    font-size: 15px;
+  }
+
+  &__about { color: $white; font-weight: 500; }
+  &__summary { margin-top: -14px; }
+
+  &__kicker {
+    margin: 12px 0 -6px;
+    color: $muted;
+    font-family: $font-body;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    @include below($bp-header) { grid-template-columns: 1fr; }
+  }
+
+  &__chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-bottom: 16px;
+
+    .hub-card__title { margin: 0; }
+  }
+
+  .hub-box > .hub-card__title { margin-bottom: 16px; }
+
+  &__note {
+    margin: 4px 0 0;
+    color: $muted;
+    font-size: 13.5px;
+  }
+}
+
+// Stat tiles: the latest week, the first week underneath
+.training-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+
+  @include below($bp-header) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.training-stat,
+.training-skill {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $ink-raised;
+  min-width: 0;
+
+  @include below($bp-phone) { padding: 14px 16px; }
+}
+
+.training-stat {
+  &__label {
+    color: $muted;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  &__value {
+    color: $white;
+    font-family: $font-display;
+    font-size: clamp(28px, 3.4vw, 40px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+
+    small { margin-left: 2px; font-size: 0.5em; font-weight: 600; color: $muted; }
+  }
+
+  &__note {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: $muted;
+    font-size: 13px;
+    line-height: 1.4;
+
+    i { font-size: 11px; }
+
+    &.is-better i { color: $accent; }
+  }
+}
+
+// Skill measures: small multiples
+.training-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.training-skill {
+  &__value {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    color: $white;
+    font-family: $font-display;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+
+    small { font-size: 14px; font-weight: 600; color: $muted; }
+  }
+
+  &__ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    color: $white;
+    font-family: $font-body;
+    font-size: 12.5px;
+    font-weight: 600;
+
+    i { color: $accent; }
+  }
+
+  .tchart { margin: 6px 0 2px; }
+}
+
+// Where the errors were: two thin bars per error type
+.training-types {
+  display: grid;
+  gap: 14px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.8fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 6px 20px;
+
+    @include below($bp-phone) { grid-template-columns: 1fr; }
+  }
+
+  &__label {
+    color: $white;
+    font-size: 14.5px;
+  }
+
+  &__bars {
+    display: grid;
+    gap: 4px;
+  }
+
+  &__bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__bar {
+    height: 10px;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    transition: width 0.6s $ease-quint;
+
+    &.is-first { background: $chart-neutral; }
+    &.is-latest { background: $accent; }
+  }
+
+  &__value {
+    color: $muted;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Legend: a swatch and a label per series
+.tchart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $muted;
+  font-size: 13px;
+
+  li { display: inline-flex; align-items: center; gap: 8px; }
+
+  &__swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+
+    &.is-caught,
+    &.is-latest { background: $accent; }
+    &.is-flagged { background: $violet; }
+    &.is-first { background: $chart-neutral; }
+  }
+}
+
+// SVG charts (js/trainings.js)
+.tchart {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+
+  &.is-compact { min-height: 72px; }
+
+  &__svg {
+    display: block;
+    overflow: visible;
+  }
+
+  &__grid { stroke: rgba($white, 0.08); stroke-width: 1; }
+
+  &__axis {
+    fill: rgba($white, 0.5);
+    font-family: $font-body;
+    font-size: 11.5px;
+  }
+
+  &__value {
+    fill: $white;
+    font-family: $font-body;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  &__target { fill: rgba($accent, 0.1); }
+
+  &__line {
+    fill: none;
+    stroke: $accent;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  &__dot {
+    fill: $accent;
+    stroke: $ink-raised;   // ring so overlapping dots stay apart
+    stroke-width: 2;
+    transition: r 0.15s ease;
+
+    &.is-active { r: 6; }
+  }
+
+  &.is-compact &__dot.is-active { r: 4.5; }
+
+  &__cursor {
+    stroke: rgba($white, 0.25);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  &__seg {
+    &.is-caught { fill: $accent; }
+    &.is-flagged { fill: $violet; }
+  }
+
+  &__bar { transition: opacity 0.15s ease; }
+  &__bar.is-dim { opacity: 0.35; }
+
+  &__hit {
+    fill: transparent;
+    cursor: crosshair;
+  }
+
+  &__tip {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px;
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: rgba($ink, 0.95);
+    color: $muted;
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 12px));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+
+    &[hidden] { display: none; }
+
+    strong { color: $white; font-weight: 600; }
+  }
+}
+
+// Every session
+.training-table__scroll { overflow-x: auto; }
+
+.training-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid $line;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    color: $muted;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  td { color: $white; }
+
+  .is-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:hover td { background: rgba($white, 0.03); }
+  tbody tr:last-child > * { border-bottom: 0; }
+}

@@ -6,7 +6,8 @@ scripts:
   - /js/hub.js
 ---
 <!-- My Hub: the logged-in user's home. A recommendation (from the survey) with "Update my answers" beside it, which
-     opens the answers in a pop-up; account details on the left and links into the site on the right.
+     opens the answers in a pop-up; account details on the left and links into the site on the right. Admins also
+     get "Team trainings": every user's training summary, each linking to /trainings/?user=<uid>.
      Labels come from the "hub" setting, answers from GET /api/id (js/hub.js). -->
 <div class="hub" data-hub>
   <div class="pagehead__glow" aria-hidden="true"></div>
@@ -48,6 +49,17 @@ scripts:
         <div class="hub-links" data-hub-tiles></div>
       </section>
     </div>
+
+    <!-- Admin only: every user's trainings (GET /api/trainings/users), filled by js/hub.js -->
+    <section class="hub-box hub-team" aria-labelledby="hub-team-heading" data-hub-team hidden>
+      <div class="hub__section-head">
+        <div>
+          <h2 id="hub-team-heading" class="hub-card__title" data-site-text="hub.team.heading">Team trainings</h2>
+          <p class="hub-team__note" data-site-text="hub.team.note"></p>
+        </div>
+      </div>
+      <div class="hub-team__body" data-hub-team-body></div>
+    </section>
   </div>
 
   <!-- Survey answers, opened by "Update my answers" -->

@@ -293,6 +293,25 @@
     background: linear-gradient(160deg, rgba($accent, 0.12), rgba($violet, 0.12)), $ink-raised;
   }
 
+  // Before the survey: a solid cyan box that opens it
+  &--survey {
+    border-color: $accent;
+    background: $accent;
+    color: $ink;
+    box-shadow: 0 8px 30px rgba($accent, 0.2);
+
+    .hub-link__icon { background: rgba($ink, 0.12); color: $ink; }
+    .hub-link__desc { color: rgba($ink, 0.72); }
+    .hub-link__arrow { color: $ink; }
+
+    &:hover {
+      color: $ink;
+      border-color: $accent;
+
+      .hub-link__arrow { color: $ink; }
+    }
+  }
+
   &__icon {
     display: grid;
     place-items: center;
@@ -430,4 +449,40 @@
   line-height: 1.4;
 
   i { color: $accent; font-size: 12px; }
+}
+
+// Team trainings (admins only): every user's training summary, under the two boxes
+.hub-team {
+  margin-top: 32px;
+
+  &[hidden] { display: none; }
+
+  &__note {
+    margin: 4px 0 0;
+    color: $muted;
+    font-size: 13.5px;
+  }
+
+  &__table {
+    th[scope="row"] { font-weight: 400; }
+
+    th i { color: $accent; margin-right: 2px; }
+
+    td,
+    th[scope="row"] { vertical-align: middle; }
+  }
+
+  &__name,
+  &__main {
+    display: block;
+    color: $white;
+    font-weight: 600;
+  }
+
+  &__uid,
+  &__sub {
+    display: block;
+    color: $muted;
+    font-size: 12.5px;
+  }
 }

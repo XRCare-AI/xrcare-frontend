@@ -40,8 +40,8 @@ its default target (`serve`); the frontend and API each have their own Makefile.
 | --- | --- | --- |
 | `/` | Home: just the hero (name and slogan over the photo reel, buttons to the main pages), one screen, no footer | `_data/pages/home.yml` |
 | `/product/` | Product: the Nurse Co-Pilot, the co-pilot graphic, the XRCare Features loop, pillars, care settings, get started | `_data/pages/product.yml` |
-| `/about-us/` | About Us: intro, Vision/Mission, founder's quote, team cards with bios | `_data/pages/about-us.yml` |
-| `/contact/` | Contact (the Contact Us button, top right): "Ready to Transform Your Care Team?", contact details and the contact form (the only page with them) | `_data/pages/contact.yml`; form: `/api/contact` |
+| `/about-us/` | About Us: heading, team honeycomb (filters, profile dialog with full bios), Vision/Mission, founder's quote, contact form | `_data/pages/about-us.yml` |
+| `/contact/` | Contact (the Contact Us button, top right): "Ready to Transform Your Care Team?", contact details and the contact form (also at the end of About Us) | `_data/pages/contact.yml`; form: `/api/contact` |
 | `/explore/` | Explore hub: Clinical Teams, Care Team Training, Pharmacy and the Articles (search + category filter), with a sticky row of links | `_data/pages/explore.yml`; articles: `GET /api/articles` |
 | `/articles/post/?slug=<slug>` | One article | `GET /api/articles/<slug>` |
 | `/login/` | Log in; the first log in goes on to `/welcome/`, later ones to `/account/` | `POST /api/authenticate` |
@@ -64,7 +64,8 @@ its default target (`serve`); the frontend and API each have their own Makefile.
 - `js/site.js`: reads the built-in content (`getSite()`, `getPage()`), plus helpers (element builder, safe HTML for bios and articles, dates, base path).
 - `js/main.js`: fills the header, menu, footer and any `data-site-*` element from `_data/site.yml` (an element keeps its own text if a key is missing), and runs the slide-out menu.
 - `js/account.js`: who is logged in (`GET /api/id`), log out, where to go after logging in, and turning "Get Started" links into "My Hub" for logged-in users.
-- `js/page.js`: draws a page's sections by `layout` (`spotlight`, `copilot`, `capabilities`, `pillars`, `audiences`, `cta`, `pagehead`, `subnav`, `audience`, `articles`, `about`, `team`) and fades them in.
+- `js/page.js`: draws a page's sections by `layout` (`spotlight`, `copilot`, `capabilities`, `pillars`, `audiences`, `cta`, `pagehead`, `subnav`, `audience`, `articles`, `about_hero`, `about`, `team`) and fades them in.
+- `js/about.js`: the About Us heading and intro (`about_hero`) and team honeycomb (`team`) layouts.
 - `js/article.js`: one article with Previous/Next Post and Share.
 - `js/hub.js`: My Hub.
 - `js/theme.js`: applies the logged-in user's preferences on every page (a plain script in `<head>`, so the look is in place before the page paints). A theme is painted by copying `main.css` with the user's colors and font in place of the site's navy, white and cyan, and switching the original off; the site's own look leaves `main.css` untouched. Text size scales the page from 17px; language uses Google Translate; Alt+Shift+S reads selected text aloud. The backend holds the preferences; `localStorage` only keeps the logged-in user's copy so the next page paints straight away, and `js/main.js` corrects it from `GET /api/id`. Keep its lists (fonts, button styles, languages) in step with the backend's `model/preferences.py`.
@@ -80,7 +81,7 @@ its default target (`serve`); the frontend and API each have their own Makefile.
   - `base/`: reset, typography, container
   - `layout/`: header, slide-out menu, footer and contact panel
   - `components/`: pill buttons, contact form, chat bubble
-  - `pages/`: home and shared page styles, flow (Explore, About Us, Contact, an article, 404), hub, preferences, log in / sign up, survey
+  - `pages/`: home and shared page styles, flow (Explore, Contact, an article, 404), about (About Us), hub, preferences, log in / sign up, survey
 
 ## Deploying
 `.github/workflows/jekyll-gh-pages.yml` builds and publishes the site to GitHub Pages on every push to `main`, passing the Pages path (`/xrcare-frontend`) as `--baseurl` so every link, stylesheet, script and image works there; locally `baseurl` stays `""`. Once the backend is hosted, set `deployedPythonURI` in `js/api/config.js` and add the frontend's address to the backend's CORS list (`ALLOWED_ORIGINS` in its `.env`).

@@ -18,8 +18,10 @@
 
 // Pages
 @use "pages/home";       // home page sections, plus what every dark "flow" page shares
-@use "pages/flow";       // Explore, About Us, Contact, an article, 404
+@use "pages/flow";       // Explore, Contact, an article, 404
+@use "pages/about";      // About Us: hero, team honeycomb and profiles, Vision/Mission
 @use "pages/hub";        // My Hub (/account/)
+@use "pages/trainings";   // Trainings (/trainings/): CPR and IV practice charts
 @use "pages/preferences"; // Preferences (/account/preferences/), head-tracking pointer, Google Translate
 @use "components/ai-keys";  // AI keys tab on the Preferences page
 @use "pages/auth";       // Log in / Sign up
