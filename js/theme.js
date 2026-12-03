@@ -227,15 +227,54 @@
     // ---------------------------------------------------------------------------------------------------------
     // Language: Google Translate (same approach as Open Coding Society)
     // ---------------------------------------------------------------------------------------------------------
-    function setTranslateCookie(code) {
+    // Google Translate reads the "googtrans" cookie (/en/es = English page shown in Spanish). A copy can sit under
+    // any path or parent domain (Google's own script, or a sibling site on the same domain, can leave one), and a
+    // copy we fail to delete used to make every page reload forever. So clear it at every path from / down to this
+    // page and on every parent domain, then set the new one once at path=/.
+    function cookieScopes() {
         const host = location.hostname;
-        const expires = code ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 UTC";
-        const value = code ? `/en/${code}` : "";
-        [`; path=/`, `; path=/; domain=${host}`, `; path=/; domain=.${host}`].forEach(scope => {
-            document.cookie = `googtrans=${value}${expires}${scope}`;
-        });
+        const parts = host.split(".");
+        const domains = [""];   // host-only
+        if (parts.length > 1 && !/^[\d.]+$/.test(host)) {
+            for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
+        }
+        const paths = ["/"];
+        location.pathname.split("/").filter(Boolean).reduce((path, part) => {
+            path += "/" + part;
+            paths.push(path, path + "/");
+            return path;
+        }, "");
+        return paths.flatMap(path => domains.map(domain => `; path=${path}${domain}`));
     }
-    const translatedTo = () => (document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/) || [])[1] || "";
+    function setTranslateCookie(code) {
+        cookieScopes().forEach(scope => {
+            document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC${scope}`;
+        });
+        if (code) document.cookie = `googtrans=/en/${code}; path=/`;
+    }
+    // The language any googtrans cookie still asks for ("" = English). Every copy counts, not just the first.
+    const translatedTo = () => {
+        const langs = [...document.cookie.matchAll(/(?:^|;\s*)googtrans=\/[^/;]*\/([^;]*)/g)]
+            .map(m => decodeURIComponent(m[1]).trim())
+            .filter(lang => lang && lang !== "en");
+        return langs[0] || "";
+    };
+
+    // Reload at most once per change: if a cookie we cannot remove is still there afterwards, stop instead of
+    // reloading forever (the page then simply stays as it is)
+    const RELOAD_KEY = "xrcare-language-reload";
+    function reloadOnce(code) {
+        try {
+            if (sessionStorage.getItem(RELOAD_KEY) === (code || "en")) {
+                sessionStorage.removeItem(RELOAD_KEY);
+                return;
+            }
+            sessionStorage.setItem(RELOAD_KEY, code || "en");
+        } catch {
+            return;   // storage blocked: no way to tell a first reload from a loop, so don't reload
+        }
+        location.reload();
+    }
 
     function loadTranslator() {
         if (document.getElementById("google-translate-script")) return;
@@ -258,12 +297,13 @@
         code = LANGUAGES[code] !== undefined ? code : "";
         const current = translatedTo();
         if (code === current) {
+            try { sessionStorage.removeItem(RELOAD_KEY); } catch { /* nothing kept */ }
             if (code) loadTranslator();
             return;
         }
         setTranslateCookie(code);
         if (current || document.documentElement.classList.contains("translated-ltr") || document.documentElement.classList.contains("translated-rtl")) {
-            location.reload();
+            reloadOnce(code);
             return;
         }
         if (code) loadTranslator();
