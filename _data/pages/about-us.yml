@@ -1,6 +1,6 @@
 # The About Us page: its sections in order. js/page.js draws each one by its layout (see the list of layouts in
 # the README). The contact form at the end is the footer's (`footer: contact` in about-us/index.html).
-
+ 
 title: About Us
 sections:
 - slug: intro
@@ -52,6 +52,13 @@ sections:
           Amin combines deep technical fluency with sharp business acumen—positioning XRCare.ai at the forefront
           of the XR-AI healthcare transformation. He holds an M.B.A. from the University of Scranton, an M.S. in
           wireless communication from National University, and a B.E.T. in electronics from the University of Toledo.
+        logos:
+        - name: Qualcomm
+          image: /images/logos/qualcomm.svg
+        - name: University of Toledo
+          image: /images/logos/university-of-toledo.svg
+        - name: University of Scranton
+          image: /images/logos/university-of-scranton.svg
       - image: /images/team/quyen-ly.png
         name: Quyen Ly, MBA, R.Ph.
         title: Co-Founder &amp; CPO
@@ -234,3 +241,4 @@ sections:
         few years ago.”
       author: Amin Barhoush
       role: Founder of XR Care
+ 

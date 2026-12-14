@@ -1,7 +1,7 @@
 import { el, siteURL, safeHTML } from './site.js';
-
+ 
 // About Us layouts used by js/page.js: the heading and intro (`about_hero`) and the team honeycomb (`team`).
-
+ 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const icon = cls => el("i", { class: cls, "aria-hidden": "true" });
 const textOf = html => safeHTML(html).textContent;          // "Co-Founder &amp; CPO" -> "Co-Founder & CPO"
@@ -9,15 +9,15 @@ const shortName = name => name.split(",")[0].trim();        // "Quyen Ly, MBA, R
 const bareName = name => shortName(name).replace(/^Dr\.?\s+/i, "");
 const firstName = name => bareName(name).split(/\s+/)[0];
 const initials = name => bareName(name).split(/\s+/).slice(0, 2).map(w => w[0]).join("");
-
+ 
 // Hero ------------------------------------------------------------------------------------------------------------
-
+ 
 // Text with the words between [brackets] in the accent color
 function accented(text) {
     return text.split(/(\[[^\]]*\])/).filter(Boolean).map(part =>
         part.startsWith("[") ? el("span", { class: "about-hero__accent" }, part.slice(1, -1)) : part);
 }
-
+ 
 export function aboutHero(c, settings) {
     return el("div", { class: "about-hero" },
         el("div", { class: "pagehead__glow", "aria-hidden": "true" }),
@@ -30,11 +30,11 @@ export function aboutHero(c, settings) {
                 settings.footer_linkedin_url ? el("a", { class: "about-hero__link", href: settings.footer_linkedin_url, target: "_blank", rel: "noopener" },
                     icon("fa-brands fa-linkedin-in"), c.linkedin_label || "LinkedIn", icon("fa-solid fa-arrow-up-right-from-square")) : null)));
 }
-
+ 
 // Team ------------------------------------------------------------------------------------------------------------
-
+ 
 const GAP = 8;   // px between hexagons
-
+ 
 // Rows of a honeycomb with `cols` hexagons across. Rows alternate between full and inset (one fewer, shifted half a
 // hexagon) so they interlock; whichever start fills every row exactly is used. A short last row is centred as near as
 // the honeycomb allows. `start` is the row's left offset in hexagon widths.
@@ -57,27 +57,29 @@ function honeycombRows(count, cols) {
         return { take: r.take, start };
     });
 }
-
+ 
 function portrait(person, lazy = true) {
     const img = el("img", { class: "hex__image", src: siteURL(person.image), alt: "", loading: lazy ? "lazy" : null });
     // No photo: the person's initials instead
     img.addEventListener("error", () => img.replaceWith(el("span", { class: "hex__initials" }, initials(person.name))), { once: true });
     return img;
 }
-
+ 
 // The team as a honeycomb of portraits with group filters; a portrait opens the person's profile.
 export function teamHoneycomb(c, settings) {
     const labels = { open: "Open profile", close: "Close", previous: "Previous profile", next: "Next profile", linkedin: "LinkedIn", ...c.profile };
     const groups = c.groups || [];
     const people = groups.flatMap((g, group) => (g.members || []).map(m => ({ ...m, group })));
     let shown = people;
-
+ 
     // Profile dialog ----------------------------------------------------------------------------------------------
     const photo = el("div", { class: "profile__photo hex" });
     const chip = el("span", { class: "profile__group" });
     const name = el("h3", { class: "profile__name", id: "profile-name" });
     const role = el("p", { class: "profile__role" });
     const bio = el("div", { class: "profile__bio" });
+    // Logos of the organizations a person has worked with, shown under the photo (only when the member has `logos`)
+    const logos = el("div", { class: "profile__logos", role: "list", "aria-label": "Past experience" });
     const count = el("span", { class: "profile__count", "aria-live": "polite" });
     const navButton = (label, cls, step) => {
         const b = el("button", { type: "button", class: "profile__button", "aria-label": label }, icon(cls));
@@ -94,9 +96,9 @@ export function teamHoneycomb(c, settings) {
                 navButton(labels.previous, "fa-solid fa-arrow-left", -1),
                 navButton(labels.next, "fa-solid fa-arrow-right", 1))));
     const dialog = el("dialog", { class: "profile", "aria-labelledby": "profile-name" },
-        el("div", { class: "profile__sheet" }, close, photo, body));
+        el("div", { class: "profile__sheet" }, close, el("div", { class: "profile__side" }, photo, logos), body));
     document.body.append(dialog);
-
+ 
     let at = 0, opener = null;
     const show = i => {
         at = (i + shown.length) % shown.length;
@@ -107,6 +109,13 @@ export function teamHoneycomb(c, settings) {
         role.replaceChildren(safeHTML(p.title));
         bio.replaceChildren(...(p.bio || []).map(html => el("p", { html })));
         bio.scrollTop = 0;
+        logos.replaceChildren(...(p.logos || []).map(l => {
+            const img = el("img", { class: "profile__logo", src: siteURL(l.image), alt: l.name, loading: "lazy" });
+            // Missing file: show the organization's name instead of a broken image
+            img.addEventListener("error", () => img.replaceWith(el("span", { class: "profile__logo-name" }, l.name)), { once: true });
+            return el("span", { class: "profile__logo-item", role: "listitem", title: l.name }, img);
+        }));
+        logos.hidden = !(p.logos || []).length;
         count.textContent = `${at + 1} / ${shown.length}`;
         body.classList.remove("is-swapping");
         void body.offsetWidth;   // restart the swap animation
@@ -124,14 +133,14 @@ export function teamHoneycomb(c, settings) {
         if (e.key === "ArrowRight") show(at + 1);
     });
     dialog.addEventListener("close", () => opener?.focus());
-
+ 
     // Honeycomb ---------------------------------------------------------------------------------------------------
     const appear = "IntersectionObserver" in window && !reducedMotion ? new IntersectionObserver(entries => entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-in");
         appear.unobserve(entry.target);
     }), { threshold: 0.15 }) : null;
-
+ 
     const card = (p, row, col) => {
         const b = el("button", { type: "button", class: "hex-card", "aria-haspopup": "dialog",
             "aria-label": `${p.name}, ${textOf(p.title)}. ${labels.open}.`, style: { "--delay": `${row * 120 + col * 80}ms` } },
@@ -144,7 +153,7 @@ export function teamHoneycomb(c, settings) {
         if (appear) appear.observe(b); else b.classList.add("is-in");
         return b;
     };
-
+ 
     const grid = el("div", { class: "honeycomb" });
     const holder = el("div", { class: "team__honeycomb" }, grid);
     let built = "";
@@ -168,7 +177,7 @@ export function teamHoneycomb(c, settings) {
         }));
     };
     new ResizeObserver(layout).observe(holder);
-
+ 
     // Portraits drift a little against the scroll
     if (!reducedMotion) {
         let queued = false;
@@ -188,7 +197,7 @@ export function teamHoneycomb(c, settings) {
             requestAnimationFrame(drift);
         }, { passive: true });
     }
-
+ 
     const filters = el("div", { class: "team__filters", role: "group", "aria-label": c.filter_label || "Filter the team" },
         ...[c.all_label || "All", ...groups.map(g => g.heading)].map((label, i) => {
             const b = el("button", { type: "button", class: "team__filter", "aria-pressed": String(i === 0) }, label);
@@ -199,10 +208,11 @@ export function teamHoneycomb(c, settings) {
             });
             return b;
         }));
-
+ 
     return el("div", { class: "team" },
         el("div", { class: "container" },
             c.heading ? el("h2", { class: "team__heading reveal" }, c.heading) : null,
             el("div", { class: "reveal", style: { "--delay": "120ms" } }, filters),
             holder));
 }
+ 
