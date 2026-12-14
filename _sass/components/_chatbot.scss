@@ -126,6 +126,25 @@ $error-text: #ff9b9b;     // same value the contact form, hub and auth pages use
     &.is-error { color: $error-text; }
   }
 
+  // "Go to Trainings" under an answer that points to a page (an <a>, so it behaves like any link)
+  &__go {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: $tap;
+    padding: 0 14px;
+    border: 1px solid $accent;
+    border-radius: 999px;
+    color: $accent;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover { background: rgba($accent, 0.12); }
+  }
+
   &__suggestions {
     display: flex;
     flex-wrap: wrap;

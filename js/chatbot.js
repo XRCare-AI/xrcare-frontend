@@ -1,5 +1,5 @@
 import { apiRequest } from './api/config.js';
-import { el } from './site.js';
+import { el, siteURL } from './site.js';
 
 // Chat bubble in the corner of every page. Display only: the wording comes from GET /api/chat and every answer from
 // POST /api/chat (the backend's model/chat.py talks to Gemini/Groq, so no API key is ever in the browser).
@@ -62,6 +62,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggle.addEventListener("click", () => setOpen(panel.hidden));
     panel.querySelector(".chatbot__close").addEventListener("click", () => setOpen(false));
 
+    // "Go to Trainings" under an answer, when the backend says the answer points to one of the site's pages.
+    // The backend only ever sends a page from its own list (model/chat.py find_page), and nothing happens until the
+    // visitor clicks, so the bot never moves anyone on its own. A real link, so it works with the keyboard too.
+    const addPageLink = link => {
+        const label = `${widget.go_label} ${link.name}${link.login ? ` ${widget.login_note}` : ""}`;
+        log.append(el("a", { class: "chatbot__go", href: siteURL(link.path) },
+            label, el("i", { class: "fa-solid fa-arrow-right", "aria-hidden": "true" })));
+        scrollToEnd();
+    };
+
     async function ask(text) {
         text = text.trim();
         if (!text) return;
@@ -73,8 +83,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const waiting = addBubble("assistant", widget.thinking);
         try {
             // The backend remembers nothing, so the whole conversation goes with each question
-            const { reply } = await apiRequest("/api/chat", "POST", { messages });
+            const { reply, link } = await apiRequest("/api/chat", "POST", { messages });
             waiting.textContent = reply;
+            if (link) addPageLink(link);
             messages.push({ role: "assistant", content: reply });
             saveMessages(messages);
         } catch (error) {
