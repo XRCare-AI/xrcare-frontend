@@ -1,0 +1,70 @@
+---
+body_class: is-flow is-hub
+header: transparent
+title_setting: newsletters.title
+scripts:
+  - /js/newsletters.js
+---
+<!-- Newsletters (/inbox/newsletters/, admins only; "Write a newsletter" on the Inbox): write a newsletter or start
+     from an article, send it to every member's inbox (or the ones picked under "Send to"), and follow its views, clicks and pop-up results.
+     Data from the backend (GET/POST/PUT/DELETE /api/newsletters, POST .../send, GET .../stats); every label from the
+     "newsletters" setting in _data/site.yml (js/newsletters.js). -->
+<div class="hub trainings newsletters" data-newsletters>
+  <div class="pagehead__glow" aria-hidden="true"></div>
+  <div class="container">
+    <header class="trainings__head inbox__head">
+      <a class="trainings__back" href="{{ '/inbox/' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-site-text="newsletters.back">Inbox</span></a>
+      <h1 class="hub__greeting" data-site-text="newsletters.heading">Newsletters</h1>
+      <p class="hub__since trainings__intro" data-site-text="newsletters.intro"></p>
+    </header>
+
+    <p class="trainings__status" data-newsletters-status role="status" data-site-text="newsletters.loading"></p>
+
+    <div data-newsletters-main hidden>
+      <div class="newsletters__toolbar">
+        <button type="button" class="pill-button pill-button--small" data-newsletters-new>
+          <i class="fa-solid fa-plus" aria-hidden="true"></i><span data-site-text="newsletters.new">New newsletter</span>
+        </button>
+        <label class="newsletters__from-article">
+          <span class="sr-only" data-site-text="newsletters.from_article">Start from an article</span>
+          <select class="hub-row__input" data-newsletters-from-article></select>
+        </label>
+      </div>
+      <p class="hub-rows__message" role="status" aria-live="polite" data-newsletters-message></p>
+      <ul class="newsletter-list" data-newsletters-list></ul>
+    </div>
+  </div>
+
+  <!-- Write / edit a newsletter, with a live preview -->
+  <dialog class="hub-dialog newsletter-editor" data-newsletters-editor aria-labelledby="newsletter-editor-heading">
+    <form method="dialog" class="newsletter-editor__form" data-newsletters-form novalidate>
+      <div class="hub-dialog__head">
+        <h2 id="newsletter-editor-heading" data-newsletters-editor-heading></h2>
+        <button type="button" class="hub-dialog__close" data-newsletters-close><i class="fa-solid fa-xmark" aria-hidden="true"></i><span class="sr-only" data-site-text="newsletters.cancel">Close</span></button>
+      </div>
+      <div class="newsletter-editor__columns">
+        <div class="newsletter-editor__fields" data-newsletters-fields></div>
+        <div class="newsletter-editor__preview">
+          <p class="hub-row__label" data-site-text="newsletters.preview">Preview</p>
+          <div class="inbox-message" data-newsletters-preview></div>
+        </div>
+      </div>
+      <div class="hub-rows__actions newsletter-editor__actions">
+        <button type="submit" class="pill-button pill-button--small pill-button--ghost" data-newsletters-save></button>
+        <button type="button" class="pill-button pill-button--small" data-newsletters-send>
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span data-site-text="newsletters.send">Send to all members</span>
+        </button>
+        <p class="hub-rows__message" role="status" aria-live="polite" data-newsletters-editor-message></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- One newsletter's stats -->
+  <dialog class="hub-dialog newsletter-stats" data-newsletters-stats aria-labelledby="newsletter-stats-heading">
+    <div class="hub-dialog__head">
+      <h2 id="newsletter-stats-heading" data-newsletters-stats-heading></h2>
+      <button type="button" class="hub-dialog__close" data-newsletters-stats-close><i class="fa-solid fa-xmark" aria-hidden="true"></i><span class="sr-only" data-site-text="newsletters.cancel">Close</span></button>
+    </div>
+    <div data-newsletters-stats-body></div>
+  </dialog>
+</div>

@@ -1,0 +1,586 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+// Inbox (/inbox/), the "new newsletter" pop-up on every page, the unread badges, and the admins' Newsletters page
+// (/inbox/newsletters/). Built on My Hub (.hub, .hub-box, .hub__edit, .hub-row, .hub-dialog), the Trainings
+// page head (.trainings__*) and table (.training-table), and Preferences' tabs (.prefs-tabs).
+
+// Unread count: a small cyan pill (inbox tab, My Hub link); a red dot on the header's inbox button (_header.scss)
+.unread-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: $accent;
+  color: $ink;
+  font-family: $font-body;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] { display: none; }
+}
+
+.hub-link__unread { margin-left: 10px; vertical-align: 1px; }
+.prefs-tabs__tab .unread-badge { margin-left: -2px; }
+
+
+// --- Inbox page ---
+
+.inbox {
+  &__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.6fr);
+    gap: 24px;
+    align-items: start;
+
+    &[hidden] { display: none; }
+
+    // Phones and tablets: the list, or the open message, never both
+    @include below($bp-header) {
+      grid-template-columns: 1fr;
+
+      &.is-reading .inbox__list-box { display: none; }
+      &:not(.is-reading) .inbox__reader { display: none; }
+    }
+  }
+
+  &__list-box {
+    padding: 8px;
+
+    @include above($bp-header) {
+      position: sticky;
+      top: $header-height + 16px;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+
+  &__tabs {
+    margin-bottom: 0;
+    border-bottom: 0;
+
+    .prefs-tabs__tab { padding: 12px 10px; font-size: 14px; }
+  }
+
+  &__reader {
+    min-height: 320px;
+    padding: 28px 36px;
+
+    @include below($bp-phone) { padding: 20px 18px; }
+  }
+
+  &__choose {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    min-height: 260px;
+    margin: 0;
+    color: $muted;
+    text-align: center;
+
+    i { color: rgba($accent, 0.6); font-size: 34px; }
+    p { margin: 0; }
+  }
+}
+
+.inbox-list {
+  display: grid;
+  gap: 4px;
+  max-height: calc(100vh - #{$header-height + 200px});
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+
+  @include below($bp-header) { max-height: none; }
+
+  &__empty {
+    padding: 36px 16px;
+    color: $muted;
+    text-align: center;
+    font-size: 14.5px;
+  }
+}
+
+.inbox-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 14px 14px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: rgba($white, 0.75);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover { color: $white; background: rgba($white, 0.04); }
+
+  &.is-open {
+    border-color: rgba($accent, 0.45);
+    background: linear-gradient(160deg, rgba($accent, 0.1), rgba($violet, 0.1)), $ink-raised;
+    color: $white;
+  }
+
+  &__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+  }
+
+  &.is-unread &__dot { background: $accent; box-shadow: 0 0 10px rgba($accent, 0.7); }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  &__date { flex: none; }
+
+  &__title {
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  &.is-unread &__title { color: $white; font-weight: 700; }
+
+  &__summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: $muted;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+}
+
+// One newsletter, opened (also the composer's preview)
+.inbox-message {
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  &__spacer { flex: 1; }
+
+  // The list is beside the message on a desktop, so "All messages" is only needed on smaller screens
+  &__back {
+    @include above($bp-header) { display: none; }
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-family: $font-display;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: $white;
+    outline: none;
+  }
+
+  &__meta {
+    margin: 0;
+    color: $muted;
+    font-size: 14px;
+  }
+
+  &__body {
+    max-width: none;
+    padding: 24px 0 8px;
+    font-size: 16.5px;
+
+    h2, h3, h4 { margin-top: 32px; }
+    a { color: $accent; text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: $white; }
+  }
+
+  &__article { margin-top: 8px; }
+
+  &__end { height: 1px; }
+}
+
+// --- "New in your inbox" pop-up, bottom left of every page ---
+
+.inbox-popup {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 900;
+  display: flex;
+  width: min(420px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgba($accent, 0.4);
+  border-radius: 20px;
+  background: rgba(#0d1531, 0.97);
+  color: $white;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba($accent, 0.12);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.4s $ease-quint, transform 0.4s $ease-quint;
+
+  &.is-open { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) { transition: opacity 0.2s linear; transform: none; }
+
+  @include below($bp-phone) {
+    left: 16px;
+    bottom: 88px;   // above the chat bubble
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 44px 18px 20px;
+  }
+
+  &__kicker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    color: $accent;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  &__more {
+    margin-left: auto;
+    color: $muted;
+    font-weight: 500;
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-family: $font-display;
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: $white;
+  }
+
+  &__summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0 0 14px;
+    color: $muted;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__later {
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: rgba($white, 0.7);
+    font-family: $font-body;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover { color: $white; }
+  }
+
+  &__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: rgba($white, 0.6);
+    cursor: pointer;
+
+    &:hover { color: $white; background: rgba($white, 0.08); }
+  }
+}
+
+// --- Newsletters (admins) ---
+
+.newsletters__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+
+  select { width: 360px; max-width: 100%; margin: 0; padding: 8px 12px; text-overflow: ellipsis; }
+}
+
+.newsletter-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.newsletter-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 18px 22px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $ink-raised;
+
+  @include below($bp-header) { grid-template-columns: 1fr; }
+
+  &__status {
+    display: inline-block;
+    margin-bottom: 4px;
+    color: $muted;
+    font-size: 12.5px;
+    font-weight: 600;
+
+    &.is-sent { color: $accent; }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-display;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: $white;
+  }
+
+  &__summary {
+    margin: 4px 0 0;
+    color: $muted;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  &__stats {
+    display: flex;
+    gap: 22px;
+    margin: 0;
+  }
+
+  &__stat {
+    dt { color: $muted; font-size: 12px; }
+    dd { margin: 0; color: $white; font-family: $font-display; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__delete:hover { border-color: rgba(#ff9b9b, 0.6); }
+}
+
+// Dropdowns (Start from an article, Featured article): the browser draws the open list on white, so the
+// options are black there (the chosen one still turns white on the blue highlight)
+.newsletters select option { color: #000; background: #fff; }
+
+// Editor: fields and preview side by side
+.newsletter-editor {
+  width: min(1180px, calc(100vw - 32px));
+
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+
+    @include below($bp-header) { grid-template-columns: 1fr; }
+  }
+
+  &__fields {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+
+    textarea { resize: vertical; font-weight: 400; line-height: 1.5; }
+    select { font-weight: 500; }
+    textarea[name="body"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+  }
+
+  &__field { min-height: 0; }
+
+  &__preview {
+    padding: 18px 22px;
+    border: 1px dashed rgba($white, 0.18);
+    border-radius: 18px;
+    max-height: 70vh;
+    overflow-y: auto;
+
+    .hub-row__label { display: block; margin-bottom: 12px; }
+  }
+
+  &__actions {
+    flex-wrap: wrap;
+    margin-top: 20px;
+
+    .hub-rows__message { flex-basis: 100%; }
+  }
+}
+
+// Stats
+.newsletter-stats {
+  width: min(960px, calc(100vw - 32px));
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 14px;
+    background: rgba($white, 0.03);
+  }
+
+  &__label { color: $muted; font-size: 12.5px; }
+  &__value { font-family: $font-display; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  &__note { color: $muted; font-size: 12px; }
+
+  &__heading {
+    margin: 0 0 12px;
+    font-family: $font-display;
+    font-size: 17px;
+    font-weight: 600;
+    color: $white;
+  }
+
+  &__empty { margin: 0 0 28px; color: $muted; font-size: 14px; }
+
+  &__bars,
+  &__links {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+  }
+
+  &__bars li {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__bar-label { color: $muted; }
+
+  &__bar {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba($white, 0.06);
+
+    span { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: $accent; }
+  }
+
+  &__bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+  &__links li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba($white, 0.03);
+  }
+
+  &__url { overflow-wrap: anywhere; color: rgba($white, 0.85); }
+}
+
+// Editor's "Send to": All members / Choose members, then a tick list of everyone
+.newsletter-recipients {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
+
+  legend { float: left; width: 100%; padding: 0; }
+
+  &__choices { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+  &__choice,
+  &__member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: $white;
+    font-size: 14.5px;
+    cursor: pointer;
+
+    input { width: 17px; height: 17px; margin: 0; accent-color: $accent; cursor: pointer; }
+  }
+
+  &__list {
+    display: grid;
+    gap: 2px;
+    max-height: 220px;
+    padding: 6px;
+    border: 1px solid rgba($white, 0.12);
+    border-radius: 12px;
+    overflow-y: auto;
+
+    &[hidden] { display: none; }
+  }
+
+  &__member {
+    padding: 8px 10px;
+    border-radius: 8px;
+
+    &:hover { background: rgba($white, 0.05); }
+    .hub-team__uid { margin-left: auto; }
+  }
+}

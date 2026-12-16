@@ -1,0 +1,51 @@
+---
+body_class: is-flow is-hub
+header: transparent
+title_setting: inbox.title
+scripts:
+  - /js/inbox.js
+---
+<!-- Inbox (/inbox/, account menu top right): the newsletters sent to every member, newest first, with the one chosen
+     (?id=<message id>) open beside the list. Messages come from the backend (GET /api/inbox); every label from the
+     "inbox" setting in _data/site.yml. Logged-out visitors go to Log in (js/inbox.js). -->
+<div class="hub trainings inbox" data-inbox>
+  <div class="pagehead__glow" aria-hidden="true"></div>
+  <div class="container">
+    <header class="trainings__head inbox__head">
+      <a class="trainings__back" href="{{ '/account/' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-site-text="inbox.back">My Hub</span></a>
+      <div class="inbox__title-row">
+        <h1 class="hub__greeting" data-site-text="inbox.heading">Inbox</h1>
+        <!-- Admins only: write and send newsletters -->
+        <a class="pill-button pill-button--small" href="{{ '/inbox/newsletters/' | relative_url }}" data-inbox-manage hidden>
+          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span data-site-text="inbox.manage">Write a newsletter</span>
+        </a>
+      </div>
+      <p class="hub__since trainings__intro" data-site-text="inbox.intro"></p>
+    </header>
+
+    <p class="trainings__status" data-inbox-status role="status" data-site-text="inbox.loading"></p>
+
+    <div class="inbox__layout" data-inbox-layout hidden>
+      <section class="hub-box inbox__list-box" aria-labelledby="inbox-list-heading">
+        <h2 id="inbox-list-heading" class="sr-only" data-site-text="inbox.heading">Inbox</h2>
+        <div class="inbox__toolbar">
+          <div class="prefs-tabs inbox__tabs" role="tablist">
+            <button type="button" class="prefs-tabs__tab" role="tab" aria-selected="true" data-inbox-box="inbox">
+              <i class="fa-solid fa-inbox" aria-hidden="true"></i><span data-site-text="inbox.tab_inbox">Inbox</span>
+              <span class="unread-badge" data-inbox-badge hidden></span>
+            </button>
+            <button type="button" class="prefs-tabs__tab" role="tab" aria-selected="false" data-inbox-box="archived">
+              <i class="fa-solid fa-box-archive" aria-hidden="true"></i><span data-site-text="inbox.tab_archived">Archived</span>
+            </button>
+          </div>
+          <button type="button" class="hub__edit" data-inbox-read-all hidden>
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i><span data-site-text="inbox.mark_all_read">Mark all as read</span>
+          </button>
+        </div>
+        <ul class="inbox-list" data-inbox-list></ul>
+      </section>
+
+      <section class="hub-box inbox__reader" data-inbox-reader aria-live="polite"></section>
+    </div>
+  </div>
+</div>

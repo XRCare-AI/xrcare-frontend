@@ -29,6 +29,10 @@
   margin-bottom: 28px;
   border-bottom: 1px solid $line;
   overflow-x: auto;
+  overflow-y: hidden;          // the chosen tab's underline overlaps the border by 1px; without this Windows shows a scrollbar
+  scrollbar-width: none;       // still swipes sideways when the tabs don't fit, just without a bar
+
+  &::-webkit-scrollbar { display: none; }
 
   &__tab {
     display: inline-flex;

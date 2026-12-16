@@ -348,3 +348,40 @@
   .site-header__actions { gap: 12px; }
   .menu-toggle__label { @include sr-only; }
 }
+
+// Inbox, far right of the bar: a cyan inbox icon in a round 42px button (same height as the chips). Anything
+// unread puts a small red dot on its top-right corner.
+.inbox-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 1px solid $line;
+  border-radius: 50%;
+  background: rgba($white, 0.04);
+  color: $accent;
+  font-size: 17px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &[hidden] { display: none; }
+
+  &:hover,
+  &:focus-visible { background: rgba($accent, 0.12); border-color: rgba($accent, 0.5); outline: none; }
+
+  // The unread count is kept for screen readers (aria-label), but shown as a plain red dot
+  &__badge.unread-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    min-width: 0;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    background: #ff3b4a;
+    font-size: 0;
+    box-shadow: 0 0 0 2px $ink;
+  }
+}

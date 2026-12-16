@@ -1,6 +1,7 @@
 import { getSite, siteURL, el, formatDate } from './site.js';
 import { apiRequest } from './api/config.js';
 import { currentUser, showAccount } from './account.js';
+import { inboxSummary, setUnread } from './inbox-notify.js';
 
 // My Hub (/account/): greeting, the page we recommend from the survey, the survey answers, links into the site
 // (the ones that fit the user's answers first) and account details. Logged-out visitors go to Log in.
@@ -117,7 +118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     drawRows(false);
 
     // Your XRCare journey: the one page picked for the user ("For you", from the survey) or, before the survey,
-    // a cyan box that opens it; then Trainings (/trainings/)
+    // a cyan box that opens it; then the Inbox (/inbox/) and Trainings (/trainings/)
     const link = (item, { mine = false, survey = false } = {}) =>
         el("a", { class: `hub-link${mine ? " is-mine" : ""}${survey ? " hub-link--survey" : ""}`, href: siteURL(item.url) },
             el("span", { class: "hub-link__icon" }, icon(item.icon)),
@@ -130,8 +131,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         user.needs_survey
             ? link({ icon: "fa-solid fa-clipboard-list", label: hub.take_survey, text: hub.survey_text, url: "/welcome/" }, { survey: true })
             : forYou ? link(forYou, { mine: true }) : null,
+        hub.inbox_link ? link(hub.inbox_link) : null,
         hub.trainings_link ? link(hub.trainings_link) : null,
     ].filter(Boolean));
+    // Inbox: the unread count beside its label (js/inbox-notify.js keeps every [data-inbox-badge] up to date)
+    const inboxLabel = document.querySelector(`[data-hub-tiles] a[href="${siteURL(hub.inbox_link?.url)}"] .hub-link__label`);
+    inboxLabel?.append(el("span", { class: "unread-badge hub-link__unread", "data-inbox-badge": "", hidden: "" }));
+    inboxSummary().then(summary => { if (summary) setUnread(summary.unread); });
 
     // Admins: every user's trainings. The backend only answers this for an admin (GET /api/trainings/users).
     if (user.is_admin) drawTeam(site.settings);

@@ -61,6 +61,7 @@ account:
   log_out: Log out
   my_hub: My Hub
   preferences: Preferences
+  inbox: Inbox
   admin_label: Admin
 hub:
   title: My Hub
@@ -74,6 +75,12 @@ hub:
   take_survey: Take the 1-minute survey
   survey_text: Tell us what brings you here and we’ll point you to what fits.
   explore_heading: Your XRCare journey
+  inbox_link:
+    icon: fa-solid fa-inbox
+    label: Inbox
+    text: Newsletters from the XRCare team.
+    unread: "{count} unread"
+    url: /inbox/
   trainings_link:
     icon: fa-solid fa-chart-line
     label: Trainings
@@ -132,6 +139,105 @@ hub:
     label: Contact
     text: Book a conversation with our team.
     url: /contact/
+# Inbox (/inbox/): newsletters sent to every member. Messages come from the backend (GET /api/inbox); the pop-up
+# on every page announces a new one (GET /api/inbox/summary). js/inbox.js, js/inbox-notify.js.
+inbox:
+  title: Inbox
+  back: My Hub
+  heading: Inbox
+  intro: Newsletters from the XRCare team. New ones pop up when you next visit the site.
+  tab_inbox: Inbox
+  tab_archived: Archived
+  loading: Loading your inbox…
+  empty: You’re all caught up. New newsletters will show up here.
+  empty_archived: Nothing archived.
+  error: Your inbox lives on the XRCare server, which isn’t reachable right now.
+  choose: Choose a newsletter to read it.
+  unread: Unread
+  unread_count: "{count} unread"
+  mark_all_read: Mark all as read
+  mark_unread: Mark as unread
+  archive: Archive
+  unarchive: Move to inbox
+  back_to_list: All messages
+  from: From {author}
+  manage: Write a newsletter
+  # The pop-up on every page when a newsletter arrives
+  popup_kicker: New in your inbox
+  popup_more: "+ {count} more"
+  popup_read: Read now
+  popup_later: Later
+  popup_close: Close
+# Newsletters (/inbox/newsletters/): admins write, send and follow newsletters (GET/POST /api/newsletters).
+newsletters:
+  title: Newsletters
+  back: Inbox
+  heading: Newsletters
+  intro: Write a newsletter, or start from an article, and send it to every member’s inbox (or just the ones you pick). Views and clicks are tracked here.
+  admin_only: Only admins can write newsletters.
+  new: New newsletter
+  from_article: Start from an article
+  from_article_none: Start from an article…
+  loading: Loading newsletters…
+  empty: No newsletters yet. Write the first one.
+  error: Newsletters live on the XRCare server, which isn’t reachable right now.
+  draft: Draft
+  sent: Sent {date}
+  edit: Edit
+  stats: Stats
+  delete: Delete
+  confirm_delete: Delete “{title}”? It will also disappear from every member’s inbox.
+  send: Send to all members
+  resend: Send to new members
+  confirm_send: Send “{title}” to every member now?
+  confirm_send_some: Send “{title}” to the {count} chosen members now?
+  send_one: Send to 1 member
+  send_some: Send to {count} members
+  recipients_label: Send to
+  recipients_all: All members
+  recipients_some: Choose members
+  recipients_none: Tick at least one member, or choose All members.
+  save: Save draft
+  save_sent: Save changes
+  saved: Saved.
+  cancel: Close
+  preview: Preview
+  title_label: Title
+  summary_label: Summary
+  summary_hint: One or two sentences, shown in the inbox list and the pop-up.
+  body_label: Newsletter
+  body_hint: "Blank lines start new paragraphs. Simple HTML works too: <h2>, <ul><li>, <b>, <i>, <a href=\"…\">."
+  article_label: Featured article
+  article_none: None
+  author_label: From
+  # Stats
+  recipients: Recipients
+  opened: Opened
+  open_rate: Open rate
+  views: Views
+  clicks: Link clicks
+  read_complete: Read to the end
+  popup: Pop-up
+  popup_detail: "shown · {opened} opened · {dismissed} closed"
+  open_rate_note: "{rate}% of recipients"
+  clickers: "{rate}% of recipients clicked"
+  popup_states:
+    shown: Shown
+    opened: Opened
+    dismissed: Closed
+  table_member: Member
+  table_opened: First opened
+  table_views: Views
+  table_clicks: Clicks
+  table_read: Read to end
+  table_popup: Pop-up
+  not_opened: Not opened
+  read_yes: "Yes"
+  read_no: "—"
+  links_heading: Links clicked
+  links_empty: No links clicked yet.
+  per_day_heading: Views per day
+  per_day_empty: No views yet.
 # Trainings page (/trainings/): labels for the session data in the backend (GET /api/trainings).
 # Metric and error keys match the backend's model/training.py. better: "higher" or "lower" is good;
 # target is the range to aim for (drawn as a band on the chart).

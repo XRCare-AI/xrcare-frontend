@@ -22,6 +22,7 @@
 @use "pages/about";      // About Us: hero, team honeycomb and profiles, Vision/Mission
 @use "pages/hub";        // My Hub (/account/)
 @use "pages/trainings";   // Trainings (/trainings/): CPR and IV practice charts
+@use "pages/inbox";      // Inbox (/inbox/), the new-newsletter pop-up, unread badges, Newsletters (/inbox/newsletters/)
 @use "pages/preferences"; // Preferences (/account/preferences/), head-tracking pointer, Google Translate
 @use "components/ai-keys";  // AI keys tab on the Preferences page
 @use "pages/auth";       // Log in / Sign up

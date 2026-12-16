@@ -84,6 +84,20 @@ export function safeHTML(html) {
     return template.content;
 }
 
+// Newsletter text from the composer: blank lines separate paragraphs and single line breaks stay. A block that
+// already starts with a block tag (<p>, <h2>, <ul>...) is kept as it is; inline tags (<b>, <a>) work inside
+// paragraphs. Text with no tags at all is shown exactly as typed ("a < b" stays text).
+export function textToHTML(text) {
+    const source = (text ?? "").replace(/\r\n/g, "\n").trim();
+    const hasTags = /<\/?[a-z][^>]*>/i.test(source);
+    const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return source.split(/\n\s*\n/).filter(Boolean).map(block => {
+        block = block.trim();
+        if (hasTags && /^<(p|h[1-6]|ul|ol|li|div|blockquote)\b/i.test(block)) return block;
+        return `<p>${(hasTags ? block : escape(block)).replace(/\n/g, "<br>")}</p>`;
+    }).join("\n");
+}
+
 // "2025-09-28" -> {month: "Sep", day: "28", long: "September 28, 2025"} (dates are calendar days, no time zone)
 export function formatDate(iso) {
     const [y, m, d] = iso.split("-").map(Number);
