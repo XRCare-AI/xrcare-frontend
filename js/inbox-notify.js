@@ -6,7 +6,7 @@ import { currentUser } from './account.js';
 // newsletter has arrived since their last visit, a pop-up in the bottom-left corner (the chat bubble is on the right).
 // The backend picks the newsletter and remembers it has popped up (GET /api/inbox/summary), so each one pops up
 // once. What the member does with the pop-up is reported for the newsletter's stats (POST /api/inbox/<id>/events).
-// Logged out, or with no backend, nothing appears.
+// Logged out, as an admin (admins have no inbox), or with no backend, nothing appears.
 
 const fill = (text, values) => (text || "").replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
 
@@ -27,7 +27,7 @@ export function track(messageId, type, detail) {
 // {unread, popup, more} for the logged-in member, or null (logged out / no backend); asked once per page
 let summaryRequest;
 export function inboxSummary() {
-    summaryRequest ??= currentUser().then(user => user ? apiRequest("/api/inbox/summary") : null).catch(() => null);
+    summaryRequest ??= currentUser().then(user => user && !user.is_admin ? apiRequest("/api/inbox/summary") : null).catch(() => null);
     return summaryRequest;
 }
 

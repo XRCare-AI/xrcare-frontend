@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     drawRows(false);
 
     // Your XRCare journey: the one page picked for the user ("For you", from the survey) or, before the survey,
-    // a cyan box that opens it; then the Inbox (/inbox/) and Trainings (/trainings/)
+    // a cyan box that opens it; then the Inbox (/inbox/; Newsletters for an admin, who has no inbox) and Trainings (/trainings/)
     const link = (item, { mine = false, survey = false } = {}) =>
         el("a", { class: `hub-link${mine ? " is-mine" : ""}${survey ? " hub-link--survey" : ""}`, href: siteURL(item.url) },
             el("span", { class: "hub-link__icon" }, icon(item.icon)),
@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         user.needs_survey
             ? link({ icon: "fa-solid fa-clipboard-list", label: hub.take_survey, text: hub.survey_text, url: "/welcome/" }, { survey: true })
             : forYou ? link(forYou, { mine: true }) : null,
-        hub.inbox_link ? link(hub.inbox_link) : null,
+        user.is_admin ? (hub.newsletters_link ? link(hub.newsletters_link) : null) : hub.inbox_link ? link(hub.inbox_link) : null,
         hub.trainings_link ? link(hub.trainings_link) : null,
     ].filter(Boolean));
     // Inbox: the unread count beside its label (js/inbox-notify.js keeps every [data-inbox-badge] up to date)

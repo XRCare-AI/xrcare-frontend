@@ -5,7 +5,7 @@ title_setting: newsletters.title
 scripts:
   - /js/newsletters.js
 ---
-<!-- Newsletters (/inbox/newsletters/, admins only; "Write a newsletter" on the Inbox): write a newsletter or start
+<!-- Newsletters (/inbox/newsletters/, admins only; the header's inbox button opens it for an admin): write a newsletter or start
      from an article, send it to every member's inbox (or the ones picked under "Send to"), and follow its views, clicks and pop-up results.
      Data from the backend (GET/POST/PUT/DELETE /api/newsletters, POST .../send, GET .../stats); every label from the
      "newsletters" setting in _data/site.yml (js/newsletters.js). -->
@@ -13,7 +13,7 @@ scripts:
   <div class="pagehead__glow" aria-hidden="true"></div>
   <div class="container">
     <header class="trainings__head inbox__head">
-      <a class="trainings__back" href="{{ '/inbox/' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-site-text="newsletters.back">Inbox</span></a>
+      <a class="trainings__back" href="{{ '/account/' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-site-text="newsletters.back">My Hub</span></a>
       <h1 class="hub__greeting" data-site-text="newsletters.heading">Newsletters</h1>
       <p class="hub__since trainings__intro" data-site-text="newsletters.intro"></p>
     </header>

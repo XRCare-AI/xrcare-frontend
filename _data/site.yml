@@ -81,6 +81,11 @@ hub:
     text: Newsletters from the XRCare team.
     unread: "{count} unread"
     url: /inbox/
+  newsletters_link:          # admins see this instead of the Inbox
+    icon: fa-solid fa-pen-to-square
+    label: Newsletters
+    text: Write newsletters and send them to members.
+    url: /inbox/newsletters/
   trainings_link:
     icon: fa-solid fa-chart-line
     label: Trainings
@@ -161,7 +166,6 @@ inbox:
   unarchive: Move to inbox
   back_to_list: All messages
   from: From {author}
-  manage: Write a newsletter
   # The pop-up on every page when a newsletter arrives
   popup_kicker: New in your inbox
   popup_more: "+ {count} more"
@@ -171,9 +175,9 @@ inbox:
 # Newsletters (/inbox/newsletters/): admins write, send and follow newsletters (GET/POST /api/newsletters).
 newsletters:
   title: Newsletters
-  back: Inbox
+  back: My Hub
   heading: Newsletters
-  intro: Write a newsletter, or start from an article, and send it to every member’s inbox (or just the ones you pick). Views and clicks are tracked here.
+  intro: Write a newsletter, or start from an article, and send it to every member’s inbox (or just the ones you pick). Admins don’t get newsletters. Views and clicks are tracked here.
   admin_only: Only admins can write newsletters.
   new: New newsletter
   from_article: Start from an article

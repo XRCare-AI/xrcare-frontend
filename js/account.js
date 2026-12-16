@@ -35,6 +35,13 @@ export function showAccount(user) {
         node.hidden = (node.dataset.when === 'user') !== Boolean(user);
     });
     if (!user) return;
+    // Admins don't get newsletters, they write them: the header's inbox button opens Newsletters
+    if (user.is_admin) {
+        document.querySelectorAll('[data-inbox-link]').forEach(link => {
+            link.href = siteURL('/inbox/newsletters/');
+            link.setAttribute('aria-label', 'Newsletters');
+        });
+    }
     const words = user.name.trim().split(/\s+/);
     const details = {
         name: user.name,

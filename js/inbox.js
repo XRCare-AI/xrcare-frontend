@@ -29,7 +29,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         location.replace(siteURL("/login/") + "?next=" + encodeURIComponent(location.pathname + location.search));
         return;
     }
-    document.querySelector("[data-inbox-manage]").hidden = !user.is_admin;
+    // Admins have no inbox; they write the newsletters
+    if (user.is_admin) {
+        location.replace(siteURL("/inbox/newsletters/"));
+        return;
+    }
 
     document.querySelectorAll("[data-inbox-box]").forEach(tab => tab.addEventListener("click", () => {
         if (tab.dataset.inboxBox === box) return;

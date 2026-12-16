@@ -45,8 +45,9 @@
       </div>
 
       <!-- Inbox, far right: an icon button with the unread dot (js/inbox-notify.js).
-           Logged out it goes to Log in, which brings them back to the inbox afterwards. -->
-      <a class="inbox-button" data-when="user" hidden href="{{ '/inbox/' | relative_url }}" aria-label="Inbox">
+           Logged out it goes to Log in, which brings them back to the inbox afterwards. Admins have no inbox: for them
+           it opens Newsletters to write one (js/account.js). -->
+      <a class="inbox-button" data-when="user" data-inbox-link hidden href="{{ '/inbox/' | relative_url }}" aria-label="Inbox">
         <i class="fa-solid fa-inbox" aria-hidden="true"></i>
         <span class="unread-badge inbox-button__badge" data-inbox-badge hidden></span>
       </a>
