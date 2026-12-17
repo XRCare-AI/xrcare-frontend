@@ -1,0 +1,62 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+// "Recommended for you" (Explore) and "More for you" (article page).
+// The cards are the grid's own .article-card; everything compact lives under --panel so the main grid is unaffected.
+.article-recommended {
+  &__title {
+    margin: 0 0 16px;
+    font-family: $font-display;
+    font-size: clamp(20px, 2.6vw, 28px);
+    letter-spacing: -0.02em;
+    color: $white;
+  }
+
+  .articles__help-link { display: inline-block; margin-top: 16px; }
+
+  // "Take the survey" state: one line of text and a button
+  &__prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    p { margin: 0; color: $muted; }
+  }
+}
+
+// The boxed panel on the Explore page (doubled class so it wins over the grid's own rules)
+.article-recommended.article-recommended--panel {
+  margin-bottom: 48px;
+  padding: 24px;
+  border: 1px solid $line;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba($accent, 0.07), rgba($violet, 0.07));
+
+  @include below($bp-phone) { padding: 16px; }
+
+  // Smaller cards than the main grid: narrower columns, images shown whole (never cropped)
+  .articles__grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 290px));
+    justify-content: start;
+    gap: 16px;
+
+    @include below($bp-phone) { grid-template-columns: 1fr; }
+  }
+
+  .article-card {
+    grid-column: auto;
+
+    .article-card__image {
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+
+      img { width: 100%; height: auto; object-fit: contain; }
+    }
+
+    .article-card__title { font-size: 16px; line-height: 1.3; }
+    .article-card__excerpt { display: none; }
+  }
+}

@@ -27,3 +27,4 @@
 @use "components/ai-keys";  // AI keys tab on the Preferences page
 @use "pages/auth";       // Log in / Sign up
 @use "pages/survey";     // first-login survey
+@use "pages/article-recommended"; // "Recommended for you" row on Explore articles

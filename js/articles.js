@@ -1,5 +1,6 @@
 import { apiRequest } from './api/config.js';
 import { siteURL, el, formatDate } from './site.js';
+import { recommendedRow } from './article-recommendations.js';
 
 // Shared by the Explore article section, including legacy /articles/ redirects.
 // Filters live in the URL so refresh, copied links, and Back/Forward keep their context.
@@ -126,6 +127,7 @@ export function articleList(content) {
     }).catch(() => {}); // List results supply categories when sidebar metadata is unavailable.
     load();
     return el('div', { class: 'articles' },
+        recommendedRow(card),
         el('div', { class: 'articles__toolbar' }, form,
             el('label', { class: 'articles__sort-label', for: 'article-sort' }, 'Sort by ', sort)),
         chips, filters,
