@@ -1,0 +1,53 @@
+@use "../abstracts/tokens" as *;
+@use "../abstracts/mixins" as *;
+
+.messages {
+  min-height: 100vh;
+  padding: $header-height + 70px 0 100px;
+  color: $white;
+  @include below($bp-header) { padding-top: $header-height-mobile + 45px; }
+
+  &__intro { margin-bottom: 34px; max-width: 650px; }
+  &__intro h1 { margin: 0 0 10px; font: 700 clamp(36px, 5vw, 58px)/1.05 $font-display; letter-spacing: -0.03em; }
+  &__intro p:last-child { margin: 0; color: $muted; font-size: 16px; }
+  &__layout { display: grid; grid-template-columns: minmax(250px, 0.75fr) minmax(0, 1.5fr); gap: 24px; align-items: stretch; }
+  &__sidebar, &__thread { min-height: 620px; padding: 22px; }
+  &__section-head, &__thread-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  &__section-head h2, &__thread-head h2 { margin: 0; font: 600 22px/1.2 $font-display; }
+  &__thread-head { padding-bottom: 18px; border-bottom: 1px solid $line; }
+  &__thread-head h2 { font-size: 25px; }
+  &__filters { display: flex; align-items: center; gap: 12px; padding: 16px 0 0; }
+  &__filter-search { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  &__filters .messages__input { max-width: 360px; }
+  &__unread { display: inline-flex; align-items: center; gap: 7px; color: $muted; font-size: 13px; white-space: nowrap; }
+  &__unread input { accent-color: $accent; }
+  &__refresh { border: 0; background: none; color: $muted; cursor: pointer; font-size: 17px; }
+  &__search-label { display: block; margin: 22px 0 8px; color: $muted; font-size: 13px; }
+  &__input, &__textarea { width: 100%; box-sizing: border-box; border: 1px solid $line; border-radius: 12px; background: rgba($black, 0.22); color: $white; padding: 12px 14px; font: inherit; }
+  &__input:focus, &__textarea:focus { outline: 2px solid $accent; outline-offset: 2px; }
+  &__user-results { margin: 8px 0 20px; }
+  &__user-result, &__conversation { width: 100%; display: flex; align-items: center; gap: 11px; border: 0; text-align: left; cursor: pointer; color: $white; }
+  &__user-result { padding: 9px 4px; background: transparent; }
+  &__user-result:hover { color: $accent; }
+  &__conversation { padding: 13px 8px; border-radius: 13px; background: transparent; }
+  &__conversation:hover, &__conversation.is-selected { background: rgba($white, 0.08); }
+  &__conversation-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 3px; }
+  &__conversation-copy strong, &__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__preview, &__muted { color: $muted; font-size: 13px; }
+  &__muted { margin: 18px 0; }
+  &__avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: $gradient; color: $ink; font: 700 12px $font-display; }
+  &__unread { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: $accent; color: $ink; font-size: 12px; font-weight: 700; }
+  &__status { color: $muted; font-size: 13px; }
+  &__status.is-error { color: #ff9c9c; }
+  &__feed { display: flex; flex-direction: column; gap: 12px; height: 430px; overflow-y: auto; padding: 22px 6px; }
+  &__empty { margin: auto; color: $muted; text-align: center; }
+  &__bubble { max-width: 75%; padding: 11px 14px; border-radius: 16px 16px 16px 4px; background: rgba($white, 0.08); }
+  &__bubble.is-mine { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: $gradient; color: $ink; }
+  &__bubble p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  &__bubble time { display: block; opacity: 0.65; font-size: 11px; }
+  &__composer { display: flex; align-items: flex-end; gap: 12px; padding-top: 16px; border-top: 1px solid $line; }
+  &__textarea { resize: vertical; min-height: 48px; }
+  @include below($bp-header) { &__layout { grid-template-columns: 1fr; } &__sidebar, &__thread { min-height: auto; } }
+  @include below($bp-phone) { &__composer { flex-direction: column; align-items: stretch; } &__bubble { max-width: 88%; } }
+  @include below($bp-phone) { &__filters { align-items: stretch; flex-direction: column; } &__filters .messages__input { max-width: none; } }
+}

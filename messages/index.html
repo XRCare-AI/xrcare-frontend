@@ -1,0 +1,56 @@
+---
+layout: default
+body_class: is-flow is-messages
+header: solid
+footer: none
+title: Messages
+scripts:
+  - /js/messages.js
+---
+<section class="messages" data-messages>
+  <div class="container">
+    <header class="messages__intro">
+      <p class="eyebrow">Private care-team communication</p>
+      <h1>Messages</h1>
+      <p>Start a private conversation with another XRCare user or continue where you left off.</p>
+    </header>
+
+    <div class="messages__layout">
+      <aside class="messages__sidebar hub-box" aria-label="Conversations">
+        <div class="messages__section-head">
+          <h2>Conversations</h2>
+          <button type="button" class="messages__refresh" data-refresh title="Refresh conversations"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span class="sr-only">Refresh</span></button>
+        </div>
+        <label class="messages__search-label" for="message-user-search">New message</label>
+        <input id="message-user-search" class="messages__input" type="search" placeholder="Find a user by name or username" autocomplete="off" data-user-search>
+        <div class="messages__user-results" data-user-results></div>
+        <div class="messages__conversation-list" data-conversation-list>
+          <p class="messages__muted">Loading conversations…</p>
+        </div>
+      </aside>
+
+      <section class="messages__thread hub-box" aria-labelledby="thread-title">
+        <div class="messages__thread-head">
+          <div>
+            <p class="messages__muted">Conversation</p>
+            <h2 id="thread-title" data-thread-title>Select a conversation</h2>
+          </div>
+          <span class="messages__status" role="status" aria-live="polite" data-message-status></span>
+        </div>
+        <div class="messages__filters" aria-label="Filter messages">
+          <label class="messages__filter-search" for="message-filter">Filter this conversation</label>
+          <input id="message-filter" class="messages__input" type="search" placeholder="Search message text" data-message-filter>
+          <label class="messages__unread"><input type="checkbox" data-unread-filter> Unread only</label>
+        </div>
+        <div class="messages__feed" data-message-feed aria-live="polite">
+          <p class="messages__empty">Choose a conversation or find a user to start messaging.</p>
+        </div>
+        <form class="messages__composer" data-composer hidden>
+          <label class="sr-only" for="message-body">Message</label>
+          <textarea id="message-body" class="messages__textarea" rows="3" maxlength="4000" placeholder="Write a message…" required></textarea>
+          <button type="submit" class="pill-button">Send <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+      </section>
+    </div>
+  </div>
+</section>

@@ -25,6 +25,7 @@
 @use "pages/inbox";      // Inbox (/inbox/), the new-newsletter pop-up, unread badges, Newsletters (/inbox/newsletters/)
 @use "pages/preferences"; // Preferences (/account/preferences/), head-tracking pointer, Google Translate
 @use "components/ai-keys";  // AI keys tab on the Preferences page
+@use "pages/messages";   // Direct messages
 @use "pages/auth";       // Log in / Sign up
 @use "pages/survey";     // first-login survey
 @use "pages/article-recommended"; // "Recommended for you" row on Explore articles
