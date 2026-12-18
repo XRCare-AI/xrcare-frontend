@@ -5,7 +5,7 @@ import { visibleMessages } from './dm/filter.js';
 
 const state = {
     conversations: [], selected: null, userSearchTimer: null, viewerId: null,
-    messages: [], searchText: '', unreadOnly: false,
+    messages: [], searchText: '', unreadOnly: false, pollTimer: null, lastMessageAt: null,
 };
 const root = document.querySelector('[data-messages]');
 const list = root?.querySelector('[data-conversation-list]');
@@ -64,7 +64,9 @@ function conversationButton(conversation) {
 }
 
 async function selectConversation(conversation) {
+    stopPolling();
     state.selected = conversation;
+    state.lastMessageAt = null;
     title.textContent = conversation.other_user?.name || 'Conversation';
     composer.hidden = false;
     renderConversations();
@@ -72,16 +74,54 @@ async function selectConversation(conversation) {
     try {
         const messages = await apiRequest(`/api/dm/conversations/${conversation.id}/messages`);
         state.messages = messages;
+        state.lastMessageAt = messages.at(-1)?.sent_at || null;
         conversation.unread_count = 0;
         renderMessages();
         renderConversations();
         await apiRequest(`/api/dm/conversations/${conversation.id}/read`, 'POST').catch(error => say(error.message, true));
         state.messages = state.messages.map(message => ({ ...message, read_at: message.read_at || new Date().toISOString() }));
         renderMessages();
+        startPolling();
     } catch (error) {
         say(error.message, true);
         feed.replaceChildren(el('p', { class: 'messages__empty' }, error.message));
     }
+}
+
+function startPolling() {
+    stopPolling();
+    state.pollTimer = setInterval(async () => {
+        const uid = state.selected?.other_user?.uid;
+        if (!uid) return;
+        try {
+            const query = state.lastMessageAt ? `&since=${encodeURIComponent(state.lastMessageAt)}` : '';
+            const result = await apiRequest(`/api/chat/messages?friend_uid=${encodeURIComponent(uid)}${query}`);
+            const incoming = (result.messages || []).map(message => ({
+                id: message.id,
+                sender_id: message.sender_uid === uid ? state.selected.other_user.id : state.viewerId,
+                recipient_id: message.sender_uid === uid ? state.viewerId : state.selected.other_user.id,
+                body: message.text,
+                sent_at: message.created_at,
+                read_at: message.sender_uid === uid ? null : new Date().toISOString(),
+            }));
+            const known = new Set(state.messages.map(message => message.id));
+            const additions = incoming.filter(message => !known.has(message.id));
+            if (!additions.length) return;
+            state.messages = [...state.messages, ...additions];
+            state.lastMessageAt = additions.at(-1).sent_at;
+            renderMessages();
+            await apiRequest(`/api/dm/conversations/${state.selected.id}/read`, 'POST');
+            await loadConversations();
+        } catch (error) {
+            // A temporary polling failure should not interrupt composing a message.
+            console.debug('DM refresh failed', error);
+        }
+    }, 3000);
+}
+
+function stopPolling() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.pollTimer = null;
 }
 
 function renderMessages() {
